@@ -1,4 +1,4 @@
-#include "game.h"
+#include "Game.h"
 #include <iostream>
 #include <vector>
 #include <chrono>
@@ -28,23 +28,19 @@ bool pointInCircle(Vector2 circlePos, float radius, Vector2 point) // Uses pytha
 	}
 }
 
-
 void Game::Start()
 {
 	// creating walls 
-	float window_width = (float)GetScreenWidth(); //TODO: window RAII
-	float window_height = (float)GetScreenHeight(); 
-	float wall_distance = window_width / (wallCount + 1); 
+	float wall_distance = Window::WIDTH / (wallCount + 1);
 	for (int i = 0; i < wallCount; i++)
 	{
 		Wall newWalls;
-		newWalls.position.y = window_height - 250; 
+		newWalls.position.y = Window::HEIGHT - 250;
 		newWalls.position.x = wall_distance * (i + 1); 
 
 		Walls.push_back(newWalls); 
 
 	}
-
 
 	//creating player
 	Player newPlayer;
@@ -53,7 +49,6 @@ void Game::Start()
 
 	//creating aliens
 	SpawnAliens();
-	
 
 	//creating background
 	Background newBackground;
@@ -86,6 +81,7 @@ void Game::Continue()
 void Game::Launch()
 {
 	//LOAD SOME RESOURCES HERE
+	window.Init();
 	resources.Load();
 }
 
@@ -98,10 +94,7 @@ void Game::Update()
 		if (IsKeyReleased(KEY_SPACE))
 		{
 			Start();
-
-
 		}
-
 		break;
 	case State::GAMEPLAY:
 		//Code
@@ -118,7 +111,7 @@ void Game::Update()
 		{
 			Aliens[i].Update(); 
 
-			if (Aliens[i].position.y > GetScreenHeight() - player.player_base_height)
+			if (Aliens[i].position.y > Window::HEIGHT - player.player_base_height)
 			{
 				End();
 			}
@@ -179,7 +172,7 @@ void Game::Update()
 			{
 				if (Projectiles[i].type == EntityType::ENEMY_PROJECTILE)
 				{
-					if (CheckCollision({player.x_pos, GetScreenHeight() - player.player_base_height }, player.radius, Projectiles[i].lineStart, Projectiles[i].lineEnd))
+					if (CheckCollision({player.x_pos, Window::HEIGHT - player.player_base_height }, player.radius, Projectiles[i].lineStart, Projectiles[i].lineEnd))
 					{
 						std::cout << "dead!\n"; 
 						Projectiles[i].active = false; 
@@ -205,10 +198,10 @@ void Game::Update()
 		//MAKE PROJECTILE
 		if (IsKeyPressed(KEY_SPACE))
 		{
-			float window_height = (float)GetScreenHeight();
+			//float window_height = (float)GetScreenHeight();
 			Projectile newProjectile;
 			newProjectile.position.x = player.x_pos;
-			newProjectile.position.y = window_height - 130;
+			newProjectile.position.y = static_cast<float>(Window::HEIGHT) - 130;
 			newProjectile.type = EntityType::PLAYER_PROJECTILE;
 			Projectiles.push_back(newProjectile);
 		}
@@ -260,10 +253,6 @@ void Game::Update()
 				i--;
 			}
 		}
-
-			
-		
-
 	break;
 	case State::ENDSCREEN:
 		//Code
@@ -620,9 +609,11 @@ bool Game::CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineSta
 void Player::Initialize() 
 {
 	
-	float window_width = (float)GetScreenWidth();
-	x_pos = window_width / 2;
-	std::cout<< "Find Player -X:" << GetScreenWidth() / 2 << "Find Player -Y" << GetScreenHeight() - player_base_height << std::endl;
+	//float window_width = (float)GetScreenWidth();
+	//x_pos = window_width / 2;
+	//std::cout<< "Find Player -X:" << GetScreenWidth() / 2 << "Find Player -Y" << GetScreenHeight() - player_base_height << std::endl;
+	x_pos = Window::WIDTH / 2;
+	std::cout<< "Find Player -X:" << Window::WIDTH / 2 << "Find Player -Y" << Window::HEIGHT - player_base_height << std::endl;
 
 }
 
@@ -646,9 +637,9 @@ void Player::Update()
 	{
 		x_pos = 0 + radius;
 	}
-	else if (x_pos > GetScreenWidth() - radius)
+	else if (x_pos > Window::WIDTH - radius)
 	{
-		x_pos = GetScreenWidth() - radius;
+		x_pos = Window::WIDTH - radius;
 	}
 
 
@@ -765,13 +756,13 @@ void Wall::Update()
 
 void Alien::Update() 
 {
-	int window_width = GetScreenWidth(); 
+	//int window_width = GetScreenWidth(); 
 
 	if (moveRight)
 	{
 		position.x += speed; 
 
-		if (position.x >= GetScreenWidth())
+		if (position.x >= Window::WIDTH)
 		{
 			moveRight = false; 
 			position.y += 50; 
@@ -834,8 +825,8 @@ void Background::Initialize(int starAmount)
 	{
 		Star newStar;
 
-		newStar.initPosition.x = GetRandomValue(-150, GetScreenWidth() + 150);
-		newStar.initPosition.y = GetRandomValue(0, GetScreenHeight());
+		newStar.initPosition.x = GetRandomValue(-150, Window::WIDTH + 150);
+		newStar.initPosition.y = GetRandomValue(0, Window::HEIGHT);
 		
 		//random color?
 		newStar.color = SKYBLUE;

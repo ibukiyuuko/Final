@@ -22,8 +22,7 @@
 ********************************************************************************************/
 
 #include "raylib.h"
-#include "game.h"
-
+#include "Game.h"
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -32,13 +31,7 @@ int main(void)
 {    
     // Initialization
     //--------------------------------------------------------------------------------------
-    const int screenWidth = 1920; //TODO: remove from main
-    const int screenHeight = 1080;
-
-    InitWindow(screenWidth, screenHeight, "SPACE INVADERS");
-
-    SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
-
+    
     Game game = { State::STARTSCREEN }; //TODO: remove from main
     Resources resources;
     game.resources = resources;
@@ -50,10 +43,6 @@ int main(void)
     InitAudioDevice();
 
     auto sound = LoadSound("./hitHurt.ogg"); //TODO: remove from main
-    
-
-
-
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {

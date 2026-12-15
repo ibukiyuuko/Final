@@ -1,8 +1,10 @@
 #pragma once
-#include "raylib.h"
 #include <vector>
-#include "Resources.h"
 #include <string>
+
+#include "Resources.h"
+#include "raylib.h"
+#include "Window.h"
 
 
 enum struct State
@@ -29,7 +31,6 @@ struct PlayerData
 struct Player
 {
 public:
-
 	float x_pos = 0;
 	float speed = 7;
 	float player_base_height = 70.0f;  
@@ -44,7 +45,6 @@ public:
 	void Initialize();
 	void Render(Texture2D texture); //TODO: add a renderManager
 	void Update();
-	
 };
 
 
@@ -84,7 +84,6 @@ public:
 struct Alien //TODO: RAII Alien
 {
 public:
-	
 	Color color = WHITE; 
 	Vector2 position = {0, 0};
 	int x = 0; 
@@ -114,8 +113,6 @@ struct Star //TODO: move into background
 
 struct Background //TODO: RAII, make Star private
 {
-	
-
 	std::vector<Star> Stars;
 
 	void Initialize(int starAmount);
@@ -128,7 +125,7 @@ struct Game
 {
 	// Gamestate
 	State gameState = {};
-
+	Window window;
 	// Score
 	int score; //TODO: keep the variable public in game, can be changed by an interface
 
@@ -148,7 +145,6 @@ struct Game
 
 	bool newHighScore = false; 
 	
-
 	void Start(); //TODO: private
 	void End(); //TODO: private
 
