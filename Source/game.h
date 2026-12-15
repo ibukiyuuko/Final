@@ -5,6 +5,7 @@
 #include "Resources.h"
 #include "raylib.h"
 #include "Window.h"
+#include "Background.h"
 
 
 enum struct State
@@ -98,27 +99,6 @@ public:
 		 
 	void Update(); 
 	void Render(Texture2D texture); 
-};
-
-
-struct Star //TODO: move into background
-{
-	Vector2 initPosition = { 0, 0 };
-	Vector2 position = { 0, 0 };
-	Color color = GRAY;
-	float size = 0;
-	void Update(float starOffset);
-	void Render();
-};
-
-struct Background //TODO: RAII, make Star private
-{
-	std::vector<Star> Stars;
-
-	void Initialize(int starAmount);
-	void Update(float offset);
-	void Render();
-
 };
 
 struct Game
