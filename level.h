@@ -4,7 +4,7 @@
 #include <fstream>
 
 
-struct Entity
+struct Entity //TODO: they are not using this?
 {
 	float x, y;
 

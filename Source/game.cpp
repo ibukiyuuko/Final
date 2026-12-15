@@ -32,7 +32,7 @@ bool pointInCircle(Vector2 circlePos, float radius, Vector2 point) // Uses pytha
 void Game::Start()
 {
 	// creating walls 
-	float window_width = (float)GetScreenWidth(); 
+	float window_width = (float)GetScreenWidth(); //TODO: window RAII
 	float window_height = (float)GetScreenHeight(); 
 	float wall_distance = window_width / (wallCount + 1); 
 	for (int i = 0; i < wallCount; i++)
@@ -213,7 +213,7 @@ void Game::Update()
 			Projectiles.push_back(newProjectile);
 		}
 
-		//Aliens Shooting
+		//Aliens Shooting //TODO: move into Alien.cpp
 		shootTimer += 1;
 		if (shootTimer > 59) //once per second
 		{
@@ -273,8 +273,6 @@ void Game::Update()
 		{
 			Continue();
 		}
-
-	
 
 		if (newHighScore)
 		{
@@ -356,7 +354,6 @@ void Game::Render()
 
 		DrawText("PRESS SPACE TO BEGIN", 200, 350, 40, YELLOW);
 
-
 		break;
 	case State::GAMEPLAY:
 		//Code
@@ -390,27 +387,14 @@ void Game::Render()
 			Aliens[i].Render(resources.alienTexture);
 		}
 
-
-
-
-
-
 		break;
 	case State::ENDSCREEN:
 		//Code
 		//DrawText("END", 50, 50, 40, YELLOW);
 
-
-		
-
-		
-
-
-		if (newHighScore)
+		if (newHighScore) //TODO: RAII learderBoard
 		{
 			DrawText("NEW HIGHSCORE!", 600, 300, 60, YELLOW);
-
-
 
 			// BELOW CODE IS FOR NAME INPUT RENDER
 			DrawText("PLACE MOUSE OVER INPUT BOX!", 600, 400, 20, YELLOW);
