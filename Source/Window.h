@@ -7,9 +7,13 @@ struct Window {
 	static constexpr int HEIGHT = 1080;
 	static constexpr std::string_view TITLE = "SPACE INVADERS";
 
-	void Init() {
+	Window() {
 		InitWindow(WIDTH, HEIGHT, TITLE.data());
 		SetTargetFPS(60); // Set our game to run at 60 frames-per-second
+	}
+
+	~Window() {
+		CloseWindow();
 	}
 	
 };
