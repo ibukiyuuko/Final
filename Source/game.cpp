@@ -34,12 +34,8 @@ void Game::Start()
 	float wall_distance = Window::WIDTH / (wallCount + 1);
 	for (int i = 0; i < wallCount; i++)
 	{
-		Wall newWalls;
-		newWalls.position.y = Window::HEIGHT - 250;
-		newWalls.position.x = wall_distance * (i + 1); 
-
+		Wall newWalls(Vector2{ wall_distance * (i + 1), Window::HEIGHT - 250}, resources.barrierTexture);
 		Walls.push_back(newWalls); 
-
 	}
 
 	//creating player
@@ -138,13 +134,12 @@ void Game::Update()
 			Projectiles[i].Update();
 		}
 		//UPDATE PROJECTILE
-		for (int i = 0; i < Walls.size(); i++)
-		{
-			Walls[i].Update();
-		}
+		std::for_each(Walls.begin(), Walls.end(), [](auto& wall) {
+			wall.Update();
+			});
 
 		//CHECK ALL COLLISONS HERE
-		for (int i = 0; i < Projectiles.size(); i++)
+		for (int i = 0; i < Projectiles.size(); i++) //TODO: find_if
 		{
 			if (Projectiles[i].type == EntityType::PLAYER_PROJECTILE)
 			{
@@ -176,16 +171,13 @@ void Game::Update()
 				}
 			}
 
-
-			for (int b = 0; b < Walls.size(); b++)
-			{
-				if (CheckCollision(Walls[b].position, Walls[b].radius, Projectiles[i].lineStart, Projectiles[i].lineEnd))
-				{
+			for (auto& wall : Walls) {
+				if (CheckCollisionPointRec(Projectiles[i].lineStart, wall.GetRectangle())) {
 					// Kill!
 					std::cout << "Hit! \n";
 					// Set them as inactive, will be killed later
 					Projectiles[i].active = false;
-					Walls[b].health -= 1;
+					wall.OnHit();
 				}
 			}
 		}
@@ -240,14 +232,9 @@ void Game::Update()
 				i--;
 			}
 		}
-		for (int i = 0; i < Walls.size(); i++)
-		{
-			if (Walls[i].active == false)
-			{
-				Walls.erase(Walls.begin() + i);
-				i--;
-			}
-		}
+		std::erase_if(Walls, [](auto& wall) {
+			return !wall.IsActive();
+			});
 	break;
 	case State::ENDSCREEN:
 		//Code
@@ -362,7 +349,7 @@ void Game::Render()
 		// wall rendering 
 		for (int i = 0; i < Walls.size(); i++)
 		{
-			Walls[i].Render(resources.barrierTexture); 
+			Walls[i].Render(); 
 		}
 
 		//alien rendering  
@@ -711,41 +698,6 @@ void Projectile::Render(Texture2D texture)
 		WHITE);
 }
 
-void Wall::Render(Texture2D texture)
-{
-	DrawTexturePro(texture,
-		{
-			0,
-			0,
-			704,
-			704,
-		},
-		{
-			position.x,
-			position.y,
-			200,
-			200,
-		}, { 100 , 100 },
-		0,
-		WHITE);
-
-
-	DrawText(TextFormat("%i", health), position.x-21, position.y+10, 40, RED);
-	
-}
-
-void Wall::Update() 
-{
-
-	// set walls as inactive when out of health
-	if (health < 1)
-	{
-		active = false;
-	}
-
-
-}
-
 void Alien::Update() 
 {
 	//int window_width = GetScreenWidth(); 
@@ -776,9 +728,6 @@ void Alien::Render(Texture2D texture)
 {
 	//DrawRectangle((int)position.x - 25, (int)position.y, 30, 30, RED);
 	//DrawCircle((int)position.x, (int)position.y, radius, GREEN);
-	
-	
-
 	DrawTexturePro(texture,
 		{
 			0,
@@ -795,57 +744,6 @@ void Alien::Render(Texture2D texture)
 		0,
 		WHITE);
 }
-
-
-////BACKGROUND
-//void Star::Update(float starOffset)
-//{
-//	position.x = initPosition.x + starOffset;
-//	position.y = initPosition.y;
-//
-//}
-//
-//void Star::Render()
-//{
-//	DrawCircle((int)position.x, (int)position.y, size, color);
-//}
-//
-//
-//void Background::Initialize(int starAmount)
-//{
-//	for (int i = 0; i < starAmount; i++)
-//	{
-//		Star newStar;
-//
-//		newStar.initPosition.x = GetRandomValue(-150, Window::WIDTH + 150);
-//		newStar.initPosition.y = GetRandomValue(0, Window::HEIGHT);
-//		
-//		//random color?
-//		newStar.color = SKYBLUE;
-//
-//		newStar.size = GetRandomValue(1, 4) / 2;
-//
-//		Stars.push_back(newStar);
-//
-//	}
-//}
-//
-//void Background::Update(float offset)
-//{
-//	for (int i = 0; i < Stars.size(); i++)
-//	{
-//		Stars[i].Update(offset);
-//	}
-//	
-//}
-//
-//void Background::Render()
-//{
-//	for (int i = 0; i < Stars.size(); i++)
-//	{
-//		Stars[i].Render();
-//	}
-//}
 
 
 

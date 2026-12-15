@@ -43,7 +43,7 @@
       <Filter>Header Files\System</Filter>
     </ClInclude>
     <ClInclude Include="Source\Background.h">
-      <Filter>Header Files\System</Filter>
+      <Filter>Header Files\Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -86,7 +86,7 @@
       <Filter>Source Files\Game</Filter>
     </ClCompile>
     <ClCompile Include="Source\Background.cpp">
-      <Filter>Source Files\System</Filter>
+      <Filter>Source Files\Game</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

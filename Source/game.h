@@ -1,11 +1,13 @@
 #pragma once
 #include <vector>
 #include <string>
+#include<algorithm>
 
 #include "Resources.h"
 #include "raylib.h"
 #include "Window.h"
 #include "Background.h"
+#include "Wall.h"
 
 
 enum struct State
@@ -63,23 +65,7 @@ public:
 	Vector2 lineEnd = { 0, 0 };
 
 	void Update();
-
 	void Render(Texture2D texture);
-};
-
-struct Wall //TODO: RAII
-{
-public: 
-	Vector2 position; 
-	Rectangle rec; 
-	bool active; 
-	Color color; 
-	int health = 50;
-	int radius = 60;
-
-
-	void Render(Texture2D texture); 
-	void Update(); 
 };
 
 struct Alien //TODO: RAII Alien
@@ -110,7 +96,7 @@ struct Game
 	int score; //TODO: keep the variable public in game, can be changed by an interface
 
 	// for later, make a file where you can adjust the number of walls (config file) 
-	int wallCount = 5; //TODO: let window.cpp do everything, offer an interface for game to use 
+	static constexpr int wallCount = 5; //TODO: find a better place
 
 	//Aliens shooting
 	float shootTimer = 0; //TODO: move into Alien.cpp
