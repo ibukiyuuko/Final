@@ -25,6 +25,9 @@
     <Filter Include="Source Files\System">
       <UniqueIdentifier>{a305125e-763e-48ea-95d9-7569b1d4703a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\DataType">
+      <UniqueIdentifier>{797122ea-c2b6-4763-b0c2-c231d1353141}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Game.h">
@@ -43,6 +46,15 @@
       <Filter>Header Files\System</Filter>
     </ClInclude>
     <ClInclude Include="Source\Background.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Aliens.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\EntityType.h">
+      <Filter>Header Files\DataType</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Projectile.h">
       <Filter>Header Files\Game</Filter>
     </ClInclude>
   </ItemGroup>
@@ -76,9 +88,6 @@
     <ClCompile Include="Source\Game.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Resources.cpp">
-      <Filter>Source Files\System</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Level.cpp">
       <Filter>Source Files\System</Filter>
     </ClCompile>
@@ -86,6 +95,12 @@
       <Filter>Source Files\Game</Filter>
     </ClCompile>
     <ClCompile Include="Source\Background.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Aliens.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Projectile.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
   </ItemGroup>

@@ -15,5 +15,4 @@ struct Window {
 	~Window() {
 		CloseWindow();
 	}
-	
 };

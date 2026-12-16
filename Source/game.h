@@ -1,28 +1,21 @@
 #pragma once
 #include <vector>
 #include <string>
-#include<algorithm>
 
-#include "Resources.h"
 #include "raylib.h"
+#include "Resources.h"
 #include "Window.h"
 #include "Background.h"
 #include "Wall.h"
-
+#include "Aliens.h"
+#include "EntityType.h"
+#include "Projectile.h"
 
 enum struct State
 {
 	STARTSCREEN,
 	GAMEPLAY,
 	ENDSCREEN
-};
-
-enum struct EntityType
-{
-	PLAYER,
-	ENEMY,
-	PLAYER_PROJECTILE,
-	ENEMY_PROJECTILE
 };
 
 struct PlayerData
@@ -50,64 +43,20 @@ public:
 	void Update();
 };
 
-
-struct Projectile
-{
-public: 
-	// INITIALIZE PROJECTILE WHILE DEFINING IF ITS PLAYER OR ENEMY 
-	Vector2 position = {0,0};
-	int speed = 15; 
-	bool active = true;  
-	EntityType type = {};
-
-	// LINE WILL UPDATE WITH POSITION FOR CALCULATIONS
-	Vector2 lineStart = { 0, 0 };
-	Vector2 lineEnd = { 0, 0 };
-
-	void Update();
-	void Render(Texture2D texture);
-};
-
-struct Alien //TODO: RAII Alien
-{
-public:
-	Color color = WHITE; 
-	Vector2 position = {0, 0};
-	int x = 0; 
-	int y = 0; 
-	float radius = 30;
-	bool active = true;  
-	bool moveRight = true; 
-	
-	EntityType type = EntityType::ENEMY; 
-
-	int speed = 2; 
-		 
-	void Update(); 
-	void Render(Texture2D texture); 
-};
-
 struct Game
 {
 	// Gamestate
 	State gameState = {};
-	Window window;
+	Window window{};
+	Resources resources{};
+
 	// Score
 	int score; //TODO: keep the variable public in game, can be changed by an interface
 
 	// for later, make a file where you can adjust the number of walls (config file) 
 	static constexpr int wallCount = 5; //TODO: find a better place
 
-	//Aliens shooting
-	float shootTimer = 0; //TODO: move into Alien.cpp
-
 	Rectangle rec = { 0, 0 ,0 ,0 }; //TODO: they are not using this
-
-	int formationWidth = 8; //TODO: move into Alien.cpp
-	int formationHeight = 5; //TODO: move into Alien.cpp
-	int alienSpacing = 80; //TODO: move into Alien.cpp
-	int formationX = 100; //TODO: move into Alien.cpp
-	int formationY = 50; //TODO: move into Alien.cpp
 
 	bool newHighScore = false; 
 	
@@ -115,12 +64,12 @@ struct Game
 	void End(); //TODO: private
 
 	void Continue(); //TODO: private
-	void Launch(); //TODO: private
+	//void Launch(); //TODO: private
 
 	void Update(); //TODO: private
 	void Render();
 
-	void SpawnAliens(); //TODO: move into Alien.cpp
+	//void SpawnAliens(); //TODO: move into Alien.cpp
 
 	bool CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineTop, Vector2 lineBottom); //TODO: private
 
@@ -133,15 +82,16 @@ struct Game
 
 
 	// Entity Storage and Resources
-	Resources resources;
 
 	Player player;
 
-	std::vector<Projectile> Projectiles;
+	//std::vector<Projectiles> projectiles{};
+	Projectiles projectiles{ resources.laserTexture };
 
 	std::vector<Wall> Walls;
 
-	std::vector<Alien> Aliens;
+	//std::vector<Alien> Aliens;
+	Aliens aliens{ resources.alienTexture };
 	
 	std::vector<PlayerData> Leaderboard = { {"Player 1", 500}, {"Player 2", 400}, {"Player 3", 300}, {"Player 4", 200}, {"Player 5", 100} };  //TODO: RAII learderBoard
 	

@@ -24,68 +24,26 @@
 #include "raylib.h"
 #include "Game.h"
 
-//------------------------------------------------------------------------------------
-// Program main entry point
-//------------------------------------------------------------------------------------
 int main(void)
 {    
-    // Initialization
-    //--------------------------------------------------------------------------------------
-    
     Game game = { State::STARTSCREEN }; //TODO: remove from main
-    Resources resources;
-    game.resources = resources;
-    game.Launch();
-
-    
-    //--------------------------------------------------------------------------------------
 
     InitAudioDevice();
-
     auto sound = LoadSound("./hitHurt.ogg"); //TODO: remove from main
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
-        // Update
-        //----------------------------------------------------------------------------------
-        // TODO: Update your variables here
-        //----------------------------------------------------------------------------------
-
-        //if (IsKeyPressed(KEY_SPACE))
-        //{
-        //    PlaySound(sound);
-        //}
-
-        //if (IsKeyPressed(KEY_BACKSPACE))
-        //{
-        //    StopSound(sound);
-        //}
-
         game.Update();
-      
-
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
-
         ClearBackground(BLACK);
-
-       
-
         game.Render();
-
         EndDrawing();
         //----------------------------------------------------------------------------------
     }
-
     CloseAudioDevice();
-    
-    // De-Initialization
-    //--------------------------------------------------------------------------------------
-    CloseWindow();        // Close window and OpenGL context
-    //--------------------------------------------------------------------------------------
-
-    std::string filename = "level.txt";  
+    std::string filename = "level.txt";  //TODO: never used
 
     return 0;
 }

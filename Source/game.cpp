@@ -4,7 +4,8 @@
 #include <chrono>
 #include <thread>
 #include <fstream>
-
+#include <ranges>
+#include<algorithm>
 
 // MATH FUNCTIONS
 float lineLength(Vector2 A, Vector2 B) //Uses pythagoras to calculate the length of a line
@@ -44,7 +45,7 @@ void Game::Start()
 	player.Initialize();
 
 	//creating aliens
-	SpawnAliens();
+	//SpawnAliens();
 
 	//reset score
 	score = 0;
@@ -56,9 +57,9 @@ void Game::Start()
 void Game::End()
 {
 	//SAVE SCORE AND UPDATE SCOREBOARD
-	Projectiles.clear();
+	//projectiles.clear();
 	Walls.clear();
-	Aliens.clear();
+	//Aliens.clear();
 	newHighScore = CheckNewHighScore();
 	gameState = State::ENDSCREEN;
 }
@@ -67,13 +68,6 @@ void Game::Continue()
 {
 	SaveLeaderboard();
 	gameState = State::STARTSCREEN;
-}
-
-void Game::Launch()
-{
-	//LOAD SOME RESOURCES HERE
-	window.Init();
-	resources.Load();
 }
 
 void Game::Update()
@@ -89,6 +83,7 @@ void Game::Update()
 		break;
 	case State::GAMEPLAY:
 		//Code
+	{
 		if (IsKeyReleased(KEY_Q))
 		{
 			End();
@@ -96,16 +91,18 @@ void Game::Update()
 
 		//Update Player
 		player.Update();
-		
-		//Update Aliens and Check if they are past player
-		for (int i = 0; i < Aliens.size(); i++)
-		{
-			Aliens[i].Update(); 
 
-			if (Aliens[i].position.y > Window::HEIGHT - player.player_base_height)
-			{
-				End();
-			}
+		aliens.Update();
+		//TODO: alien position.y vs. player position.y
+		auto checkHeight = player.player_base_height;
+		auto result = std::ranges::any_of(aliens.alienGroup, [checkHeight](auto& a) {
+			return a.position.y > Window::HEIGHT - checkHeight;
+			});
+		if (result) {
+			End();
+		}
+		if (auto alienLazerPos = aliens.Shoot()) {
+			projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLazerPos);
 		}
 
 		//End game if player dies
@@ -114,69 +111,58 @@ void Game::Update()
 			End();
 		}
 
-		//Spawn new aliens if aliens run out
-		if (Aliens.size() < 1)
-		{
-			SpawnAliens();
-		}
-
-
 		// Update background with offset
 		playerPos = { player.x_pos, (float)player.player_base_height };
 		cornerPos = { 0, (float)player.player_base_height };
 		offset = lineLength(playerPos, cornerPos) * -1;
 		background.Update(offset / 15);
 
+		projectiles.Update();
 
-		//UPDATE PROJECTILE
-		for (int i = 0; i < Projectiles.size(); i++)
-		{
-			Projectiles[i].Update();
-		}
-		//UPDATE PROJECTILE
 		std::for_each(Walls.begin(), Walls.end(), [](auto& wall) {
 			wall.Update();
 			});
 
 		//CHECK ALL COLLISONS HERE
-		for (int i = 0; i < Projectiles.size(); i++) //TODO: find_if
+		for (int i = 0; i < projectiles.group.size(); i++) //TODO: find_if
 		{
-			if (Projectiles[i].type == EntityType::PLAYER_PROJECTILE)
+			if (projectiles.group[i].type == EntityType::PLAYER_PROJECTILE)
 			{
-				for (int a = 0; a < Aliens.size(); a++)
+				//TODO: enemy bullet collision
+				for (int a = 0; a < aliens.alienGroup.size(); a++)
 				{
-					if (CheckCollision(Aliens[a].position, Aliens[a].radius, Projectiles[i].lineStart, Projectiles[i].lineEnd))
+					if (CheckCollision(aliens.alienGroup[a].position, aliens.alienGroup[a].radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
 						// Kill!
 						std::cout << "Hit! \n";
 						// Set them as inactive, will be killed later
-						Projectiles[i].active = false;
-						Aliens[a].active = false;
+						projectiles.group[i].active = false;
+						aliens.alienGroup[a].active = false;
 						score += 100;
 					}
 				}
 			}
 
 			//ENEMY PROJECTILES HERE
-			for (int i = 0; i < Projectiles.size(); i++)
+			for (int i = 0; i < projectiles.group.size(); i++)
 			{
-				if (Projectiles[i].type == EntityType::ENEMY_PROJECTILE)
+				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE)
 				{
-					if (CheckCollision({player.x_pos, Window::HEIGHT - player.player_base_height }, player.radius, Projectiles[i].lineStart, Projectiles[i].lineEnd))
+					if (CheckCollision({ player.x_pos, Window::HEIGHT - player.player_base_height }, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
-						std::cout << "dead!\n"; 
-						Projectiles[i].active = false; 
-						player.lives -= 1; 
+						std::cout << "dead!\n";
+						projectiles.group[i].active = false;
+						player.lives -= 1;
 					}
 				}
 			}
 
 			for (auto& wall : Walls) {
-				if (CheckCollisionPointRec(Projectiles[i].lineStart, wall.GetRectangle())) {
+				if (CheckCollisionPointRec(projectiles.group[i].lineStart, wall.GetRectangle())) {
 					// Kill!
 					std::cout << "Hit! \n";
 					// Set them as inactive, will be killed later
-					Projectiles[i].active = false;
+					projectiles.group[i].active = false;
 					wall.OnHit();
 				}
 			}
@@ -185,57 +171,20 @@ void Game::Update()
 		//MAKE PROJECTILE
 		if (IsKeyPressed(KEY_SPACE))
 		{
-			//float window_height = (float)GetScreenHeight();
-			Projectile newProjectile;
-			newProjectile.position.x = player.x_pos;
-			newProjectile.position.y = static_cast<float>(Window::HEIGHT) - 130;
-			newProjectile.type = EntityType::PLAYER_PROJECTILE;
-			Projectiles.push_back(newProjectile);
-		}
-
-		//Aliens Shooting //TODO: move into Alien.cpp
-		shootTimer += 1;
-		if (shootTimer > 59) //once per second
-		{
-			int randomAlienIndex = 0;
-
-			if (Aliens.size() > 1)
-			{
-				randomAlienIndex = rand() % Aliens.size();
-			}
-
-			Projectile newProjectile;
-			newProjectile.position = Aliens[randomAlienIndex].position;
-			newProjectile.position.y += 40;
-			newProjectile.speed = -15;
-			newProjectile.type = EntityType::ENEMY_PROJECTILE;
-			Projectiles.push_back(newProjectile);
-			shootTimer = 0;
+			Vector2 pos = { player.x_pos, static_cast<float>(Window::HEIGHT) - 130 };
+			projectiles.Spawn(EntityType::PLAYER_PROJECTILE, pos);
 		}
 
 		// REMOVE INACTIVE/DEAD ENITITIES
-		for (int i = 0; i < Projectiles.size(); i++)
-		{
-			if (Projectiles[i].active == false)
-			{
-				Projectiles.erase(Projectiles.begin() + i);
-				// Prevent the loop from skipping an instance because of index changes, since all insances after
-				// the killed objects are moved down in index. This is the same for all loops with similar function
-				i--;
-			}
-		}
-		for (int i = 0; i < Aliens.size(); i++)
-		{
-			if (Aliens[i].active == false)
-			{
-				Aliens.erase(Aliens.begin() + i);
-				i--;
-			}
-		}
+		std::erase_if(projectiles.group, [](auto& lazer) {
+			return !lazer.active;
+			});
+
 		std::erase_if(Walls, [](auto& wall) {
 			return !wall.IsActive();
 			});
 	break;
+	}
 	case State::ENDSCREEN:
 		//Code
 	
@@ -301,12 +250,7 @@ void Game::Update()
 
 				newHighScore = false;
 			}
-
-
 		}
-		
-
-
 		break;
 	default:
 		//SHOULD NOT HAPPEN
@@ -322,14 +266,11 @@ void Game::Render()
 	case State::STARTSCREEN:
 		//Code
 		DrawText("SPACE INVADERS", 200, 100, 160, YELLOW);
-
 		DrawText("PRESS SPACE TO BEGIN", 200, 350, 40, YELLOW);
 
 		break;
 	case State::GAMEPLAY:
 		//Code
-
-
 		//background render LEAVE THIS AT TOP
 		background.Render();
 
@@ -341,10 +282,7 @@ void Game::Render()
 		player.Render(resources.shipTextures[player.activeTexture]);
 
 		//projectile rendering
-		for (int i = 0; i < Projectiles.size(); i++)
-		{
-			Projectiles[i].Render(resources.laserTexture);
-		}
+		projectiles.Render();
 
 		// wall rendering 
 		for (int i = 0; i < Walls.size(); i++)
@@ -353,10 +291,7 @@ void Game::Render()
 		}
 
 		//alien rendering  
-		for (int i = 0; i < Aliens.size(); i++)
-		{
-			Aliens[i].Render(resources.alienTexture);
-		}
+		aliens.Render();
 
 		break;
 	case State::ENDSCREEN:
@@ -432,22 +367,6 @@ void Game::Render()
 		//SHOULD NOT HAPPEN
 		break;
 	}
-}
-
-void Game::SpawnAliens()
-{
-	for (int row = 0; row < formationHeight; row++) {
-		for (int col = 0; col < formationWidth; col++) {
-			Alien newAlien = Alien();
-			newAlien.active = true;
-			newAlien.position.x = formationX + 450 + (col * alienSpacing);
-			newAlien.position.y = formationY + (row * alienSpacing);
-			Aliens.push_back(newAlien);
-			std::cout << "Find Alien -X:" << newAlien.position.x << std::endl;
-			std::cout << "Find Alien -Y:" << newAlien.position.y << std::endl;
-		}
-	}
-
 }
 
 bool Game::CheckNewHighScore()
@@ -620,8 +539,6 @@ void Player::Update()
 	{
 		x_pos = Window::WIDTH - radius;
 	}
-
-
 	//Determine frame for animation
 	timer += GetFrameTime();
 
@@ -635,8 +552,6 @@ void Player::Update()
 		activeTexture++;
 		timer = 0;
 	}
-
-	
 }
 
 void Player::Render(Texture2D texture) 
@@ -660,90 +575,6 @@ void Player::Render(Texture2D texture)
 }
 
 
-
-void Projectile::Update()
-{
-	position.y -= speed;
-
-	// UPDATE LINE POSITION
-	lineStart.y = position.y - 15;
-	lineEnd.y   = position.y + 15;
-
-	lineStart.x = position.x;
-	lineEnd.x   = position.x;
-
-	if (position.y < 0 || position.y > 1500)
-	{
-		active = false;
-	}
-}
-
-void Projectile::Render(Texture2D texture)
-{
-	//DrawCircle((int)position.x, (int)position.y, 10, RED);
-	DrawTexturePro(texture,
-		{
-			0,
-			0,
-			176,
-			176,
-		},
-		{
-			position.x,
-			position.y,
-			50,
-			50,
-		}, { 25 , 25 },
-		0,
-		WHITE);
-}
-
-void Alien::Update() 
-{
-	//int window_width = GetScreenWidth(); 
-
-	if (moveRight)
-	{
-		position.x += speed; 
-
-		if (position.x >= Window::WIDTH)
-		{
-			moveRight = false; 
-			position.y += 50; 
-		}
-	}
-	else 
-	{
-		position.x -= speed; 
-
-		if (position.x <= 0)
-		{
-			moveRight = true; 
-			position.y += 50; 
-		}
-	}
-}
-
-void Alien::Render(Texture2D texture) 
-{
-	//DrawRectangle((int)position.x - 25, (int)position.y, 30, 30, RED);
-	//DrawCircle((int)position.x, (int)position.y, radius, GREEN);
-	DrawTexturePro(texture,
-		{
-			0,
-			0,
-			352,
-			352,
-		},
-		{
-			position.x,
-			position.y,
-			100,
-			100,
-		}, {50 , 50},
-		0,
-		WHITE);
-}
 
 
 
