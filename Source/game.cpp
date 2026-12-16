@@ -2,7 +2,6 @@
 #include <iostream>
 #include <vector>
 #include <chrono>
-#include <thread>
 #include <fstream>
 #include <ranges>
 #include<algorithm>
@@ -29,6 +28,11 @@ bool pointInCircle(Vector2 circlePos, float radius, Vector2 point) // Uses pytha
 	}
 }
 
+Game::Game()
+{
+	gameState = State::STARTSCREEN;
+}
+
 void Game::Start()
 {
 	// creating walls 
@@ -38,35 +42,24 @@ void Game::Start()
 		Wall newWalls(Vector2{ wall_distance * (i + 1), Window::HEIGHT - 250}, resources.barrierTexture);
 		Walls.push_back(newWalls); 
 	}
-
-	//creating player
-	Player newPlayer;
-	player = newPlayer;
-	player.Initialize();
-
-	//creating aliens
-	//SpawnAliens();
-
 	//reset score
 	score = 0;
-
 	gameState = State::GAMEPLAY;
-
 }
 
 void Game::End()
 {
 	//SAVE SCORE AND UPDATE SCOREBOARD
-	//projectiles.clear();
+	projectiles.group.clear();
 	Walls.clear();
-	//Aliens.clear();
-	newHighScore = CheckNewHighScore();
+	aliens.group.clear();
+	//newHighScore = CheckNewHighScore();
 	gameState = State::ENDSCREEN;
 }
 
 void Game::Continue()
 {
-	SaveLeaderboard();
+	//SaveLeaderboard();
 	gameState = State::STARTSCREEN;
 }
 
@@ -75,53 +68,35 @@ void Game::Update()
 	switch (gameState)
 	{
 	case State::STARTSCREEN:
-		//Code 
 		if (IsKeyReleased(KEY_SPACE))
 		{
 			Start();
 		}
 		break;
 	case State::GAMEPLAY:
-		//Code
 	{
 		if (IsKeyReleased(KEY_Q))
 		{
 			End();
 		}
 
-		//Update Player
 		player.Update();
-
 		aliens.Update();
-		//TODO: alien position.y vs. player position.y
-		auto checkHeight = player.player_base_height;
-		auto result = std::ranges::any_of(aliens.alienGroup, [checkHeight](auto& a) {
-			return a.position.y > Window::HEIGHT - checkHeight;
+		projectiles.Update();
+		std::ranges::for_each(Walls, [](auto& wall) {
+			wall.Update();
 			});
-		if (result) {
+
+		if (aliens.isOverHeight(player.height) || !player.isAlive()) {
 			End();
 		}
 		if (auto alienLazerPos = aliens.Shoot()) {
 			projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLazerPos);
 		}
 
-		//End game if player dies
-		if (player.lives < 1)
-		{
-			End();
-		}
-
-		// Update background with offset
-		playerPos = { player.x_pos, (float)player.player_base_height };
-		cornerPos = { 0, (float)player.player_base_height };
-		offset = lineLength(playerPos, cornerPos) * -1;
+		Vector2 cornerPos = { 0, player.height };
+		auto offset = lineLength(player.getPos(), cornerPos) * -1;
 		background.Update(offset / 15);
-
-		projectiles.Update();
-
-		std::for_each(Walls.begin(), Walls.end(), [](auto& wall) {
-			wall.Update();
-			});
 
 		//CHECK ALL COLLISONS HERE
 		for (int i = 0; i < projectiles.group.size(); i++) //TODO: find_if
@@ -129,15 +104,15 @@ void Game::Update()
 			if (projectiles.group[i].type == EntityType::PLAYER_PROJECTILE)
 			{
 				//TODO: enemy bullet collision
-				for (int a = 0; a < aliens.alienGroup.size(); a++)
+				for (int a = 0; a < aliens.group.size(); a++)
 				{
-					if (CheckCollision(aliens.alienGroup[a].position, aliens.alienGroup[a].radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
+					if (CheckCollision(aliens.group[a].position, aliens.group[a].radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
 						// Kill!
 						std::cout << "Hit! \n";
 						// Set them as inactive, will be killed later
 						projectiles.group[i].active = false;
-						aliens.alienGroup[a].active = false;
+						aliens.group[a].active = false;
 						score += 100;
 					}
 				}
@@ -148,11 +123,11 @@ void Game::Update()
 			{
 				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE)
 				{
-					if (CheckCollision({ player.x_pos, Window::HEIGHT - player.player_base_height }, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
+					if (CheckCollision({ player.getPos().x, Window::HEIGHT - player.height}, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
 						std::cout << "dead!\n";
 						projectiles.group[i].active = false;
-						player.lives -= 1;
+						player.onHit();
 					}
 				}
 			}
@@ -171,17 +146,12 @@ void Game::Update()
 		//MAKE PROJECTILE
 		if (IsKeyPressed(KEY_SPACE))
 		{
-			Vector2 pos = { player.x_pos, static_cast<float>(Window::HEIGHT) - 130 };
+			Vector2 pos = { player.getPos().x, static_cast<float>(Window::HEIGHT) - 130};
 			projectiles.Spawn(EntityType::PLAYER_PROJECTILE, pos);
 		}
 
-		// REMOVE INACTIVE/DEAD ENITITIES
-		std::erase_if(projectiles.group, [](auto& lazer) {
-			return !lazer.active;
-			});
-
 		std::erase_if(Walls, [](auto& wall) {
-			return !wall.IsActive();
+			return !wall.isActive();
 			});
 	break;
 	}
@@ -246,7 +216,7 @@ void Game::Update()
 			{
 				std::string nameEntry(name);
 
-				InsertNewHighScore(nameEntry);
+				//InsertNewHighScore(nameEntry);
 
 				newHighScore = false;
 			}
@@ -276,7 +246,7 @@ void Game::Render()
 
 		//DrawText("GAMEPLAY", 50, 30, 40, YELLOW);
 		DrawText(TextFormat("Score: %i", score), 50, 20, 40, YELLOW);
-		DrawText(TextFormat("Lives: %i", player.lives), 50, 70, 40, YELLOW);
+		DrawText(TextFormat("Lives: %i", player.lives), 50, 70, 40, YELLOW); //TODO: move to leaderboard?
 
 		//player rendering 
 		player.Render(resources.shipTextures[player.activeTexture]);
@@ -354,12 +324,12 @@ void Game::Render()
 
 			DrawText("LEADERBOARD", 50, 100, 40, YELLOW);
 
-			for (int i = 0; i < Leaderboard.size(); i++)
-			{
-				char* tempNameDisplay = Leaderboard[i].name.data();
-				DrawText(tempNameDisplay, 50, 140 + (i * 40), 40, YELLOW);
-				DrawText(TextFormat("%i", Leaderboard[i].score), 350, 140 + (i * 40), 40, YELLOW);
-			}
+			//for (int i = 0; i < Leaderboard.size(); i++)
+			//{
+			//	char* tempNameDisplay = Leaderboard[i].name.data();
+			//	DrawText(tempNameDisplay, 50, 140 + (i * 40), 40, YELLOW);
+			//	DrawText(TextFormat("%i", Leaderboard[i].score), 350, 140 + (i * 40), 40, YELLOW);
+			//}
 		}
 
 		break;
@@ -369,77 +339,77 @@ void Game::Render()
 	}
 }
 
-bool Game::CheckNewHighScore()
-{
-	if (score > Leaderboard[4].score)
-	{
-		return true;
-	}
+//bool Game::CheckNewHighScore()
+//{
+//	if (score > Leaderboard[4].score)
+//	{
+//		return true;
+//	}
+//
+//	return false;
+//}
 
-	return false;
-}
+//void Game::InsertNewHighScore(std::string name)
+//{
+//	PlayerData newData;
+//	newData.name = name;
+//	newData.score = score;
+//
+//	for (int i = 0; i < Leaderboard.size(); i++)
+//	{
+//		if (newData.score > Leaderboard[i].score)
+//		{
+//
+//			Leaderboard.insert(Leaderboard.begin() + i, newData);
+//
+//			Leaderboard.pop_back();
+//
+//			i = Leaderboard.size();
+//
+//		}
+//	}
+//}
 
-void Game::InsertNewHighScore(std::string name)
-{
-	PlayerData newData;
-	newData.name = name;
-	newData.score = score;
+//void Game::LoadLeaderboard()
+//{
+//	// CLEAR LEADERBOARD
+//
+//	// OPEN FILE
+//
+//	// READ DATA
+//
+//	// WRITE DATA ONTO LEADERBOARD
+//
+//	//CLOSE FILE
+//}
 
-	for (int i = 0; i < Leaderboard.size(); i++)
-	{
-		if (newData.score > Leaderboard[i].score)
-		{
-
-			Leaderboard.insert(Leaderboard.begin() + i, newData);
-
-			Leaderboard.pop_back();
-
-			i = Leaderboard.size();
-
-		}
-	}
-}
-
-void Game::LoadLeaderboard()
-{
-	// CLEAR LEADERBOARD
-
-	// OPEN FILE
-
-	// READ DATA
-
-	// WRITE DATA ONTO LEADERBOARD
-
-	//CLOSE FILE
-}
-
-void Game::SaveLeaderboard()
-{
-	// SAVE LEADERBOARD AS ARRAY
-
-	// OPEN FILE
-	std::fstream file;
-
-	file.open("Leaderboard");
-
-	if (!file)
-	{
-		std::cout << "file not found \n";
-
-	}
-	else
-	{
-		std::cout << "file found \n";
-	}
-	// CLEAR FILE
-
-	// WRITE ARRAY DATA INTO FILE
-
-	// CLOSE FILE
-}
+//void Game::SaveLeaderboard()
+//{
+//	// SAVE LEADERBOARD AS ARRAY
+//
+//	// OPEN FILE
+//	std::fstream file;
+//
+//	file.open("Leaderboard");
+//
+//	if (!file)
+//	{
+//		std::cout << "file not found \n";
+//
+//	}
+//	else
+//	{
+//		std::cout << "file found \n";
+//	}
+//	// CLEAR FILE
+//
+//	// WRITE ARRAY DATA INTO FILE
+//
+//	// CLOSE FILE
+//}
 
 
-bool Game::CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineStart, Vector2 lineEnd)
+bool Game::CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineStart, Vector2 lineEnd) //TODO: rewrite collision, use EntityType
 {
 	// our objective is to calculate the distance between the closest point on the line to the centre of the circle, 
 	// and determine if it is shorter than the radius.
@@ -502,76 +472,6 @@ bool Game::CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineSta
 		return false;
 	}
 
-}
-
-void Player::Initialize() 
-{
-	
-	//float window_width = (float)GetScreenWidth();
-	//x_pos = window_width / 2;
-	//std::cout<< "Find Player -X:" << GetScreenWidth() / 2 << "Find Player -Y" << GetScreenHeight() - player_base_height << std::endl;
-	x_pos = Window::WIDTH / 2;
-	std::cout<< "Find Player -X:" << Window::WIDTH / 2 << "Find Player -Y" << Window::HEIGHT - player_base_height << std::endl;
-
-}
-
-void Player::Update() 
-{
-
-	//Movement
-	direction = 0;
-	if (IsKeyDown(KEY_LEFT))
-	{
-		direction--;
-	}
-	if (IsKeyDown(KEY_RIGHT))
-	{
-		direction++;
-	}
-
-	x_pos += speed * direction;
-
-	if (x_pos < 0 + radius)
-	{
-		x_pos = 0 + radius;
-	}
-	else if (x_pos > Window::WIDTH - radius)
-	{
-		x_pos = Window::WIDTH - radius;
-	}
-	//Determine frame for animation
-	timer += GetFrameTime();
-
-	if (timer > 0.4 && activeTexture == 2)
-	{
-		activeTexture = 0;
-		timer = 0;
-	}
-	else if (timer > 0.4)
-	{
-		activeTexture++;
-		timer = 0;
-	}
-}
-
-void Player::Render(Texture2D texture) 
-{
-	float window_height = GetScreenHeight(); 
-
-	DrawTexturePro(texture,
-		{
-			0,
-			0,
-			352,
-			352,
-		},
-		{
-			x_pos, window_height - player_base_height,
-			100,
-			100,
-		}, { 50, 50 },
-		0,
-		WHITE);
 }
 
 
