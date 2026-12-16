@@ -17,6 +17,6 @@ public:
 	void Update();
 	void Render();
 	Rectangle GetRectangle();
-	bool IsActive();
 	void OnHit();
+	bool IsActive();
 };

@@ -26,14 +26,14 @@ Rectangle Wall::GetRectangle()
 	return Rectangle{ position.x - (width-32) / 2, position.y - (height-74) / 2, (width - 32), (height - 74) }; //TODO: too ugly
 }
 
+void Wall::OnHit()
+{
+	if (!active) return;
+	health -= 1;
+}
+
 bool Wall::IsActive()
 {
 	return active;
-}
-
-void Wall::OnHit()
-{
-	if (!IsActive()) return;
-	health -= 1;
 }
 

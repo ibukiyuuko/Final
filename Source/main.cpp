@@ -26,10 +26,9 @@
 
 int main(void)
 {    
-    Game game = { State::STARTSCREEN }; //TODO: remove from main
-
+    Game game{}; 
     InitAudioDevice();
-    auto sound = LoadSound("./hitHurt.ogg"); //TODO: remove from main
+    auto sound = LoadSound("./hitHurt.ogg"); 
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {

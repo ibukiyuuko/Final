@@ -8,7 +8,7 @@ class Projectiles
 {
 	static constexpr Rectangle src{ 0,0,176,176 };
 	static constexpr Vector2 origin{ 25, 25 };
-	static constexpr int originSpeed = 30;
+	static constexpr int originSpeed = 15;
 
 	struct Projectile {
 		EntityType type = {};
@@ -24,11 +24,8 @@ class Projectiles
 public:
 	Projectiles(Texture2D texture);
 	std::vector<Projectile> group{};
-
-	// LINE WILL UPDATE WITH POSITION FOR CALCULATIONS
-
 	void Update();
 	void Render();
 	void Spawn(EntityType type, Vector2 pos);
-	bool isActive();
+	bool IsActive();
 };

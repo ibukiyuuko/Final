@@ -87,7 +87,7 @@ void Game::Update()
 			wall.Update();
 			});
 
-		if (aliens.isOverHeight(player.height) || !player.isAlive()) {
+		if (aliens.IsOverHeight(player.height) || !player.IsAlive()) {
 			End();
 		}
 		if (auto alienLazerPos = aliens.Shoot()) {
@@ -95,7 +95,7 @@ void Game::Update()
 		}
 
 		Vector2 cornerPos = { 0, player.height };
-		auto offset = lineLength(player.getPos(), cornerPos) * -1;
+		auto offset = lineLength(player.GetPos(), cornerPos) * -1;
 		background.Update(offset / 15);
 
 		//CHECK ALL COLLISONS HERE
@@ -123,11 +123,11 @@ void Game::Update()
 			{
 				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE)
 				{
-					if (CheckCollision({ player.getPos().x, Window::HEIGHT - player.height}, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
+					if (CheckCollision({ player.GetPos().x, Window::HEIGHT - player.height}, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
 						std::cout << "dead!\n";
 						projectiles.group[i].active = false;
-						player.onHit();
+						player.OnHit();
 					}
 				}
 			}
@@ -146,12 +146,12 @@ void Game::Update()
 		//MAKE PROJECTILE
 		if (IsKeyPressed(KEY_SPACE))
 		{
-			Vector2 pos = { player.getPos().x, static_cast<float>(Window::HEIGHT) - 130};
+			Vector2 pos = { player.GetPos().x, static_cast<float>(Window::HEIGHT) - 130};
 			projectiles.Spawn(EntityType::PLAYER_PROJECTILE, pos);
 		}
 
 		std::erase_if(Walls, [](auto& wall) {
-			return !wall.isActive();
+			return !wall.IsActive();
 			});
 	break;
 	}

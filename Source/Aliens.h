@@ -1,5 +1,4 @@
 #pragma once
-
 #include<vector>
 #include <optional>
 #include "raylib.h"
@@ -17,28 +16,24 @@ class Aliens
 	static constexpr Vector2 origin{ 50, 50 };
 	static constexpr int formatRow = 5;
 	static constexpr int formatCol = 8;
-	
+	static constexpr int alienSpacing = 80;
+	static constexpr int formationX = 100;
+	static constexpr int formationY = 50;
+	static constexpr int speed = 2;
+
 	Texture2D texture{};
-	
-	int speed = 2;
-	//Aliens shooting
-	float shootTimer = 0; //TODO: move into Alien.cpp
-	
+	float shootTimer = 0; 
 	bool moveRight = true;
 	EntityType type = EntityType::ENEMY;
-	int alienSpacing = 80; //TODO: move into Alien.cpp
-	int formationX = 100; //TODO: move into Alien.cpp
-	int formationY = 50; //TODO: move into Alien.cpp\
 
 	void Spawn();
 	void Move();
-	
 
 public:
-	//Alien(Vector2 position, Texture2D texture);
-	std::vector<alien> alienGroup{};
+	std::vector<alien> group{};
 	Aliens(Texture2D texture);
 	void Update();
 	void Render();
+	bool IsOverHeight(int playerHeight);
 	std::optional<Vector2> Shoot();
 };

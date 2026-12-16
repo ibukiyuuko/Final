@@ -38,18 +38,18 @@ void Player::Update()
 	}
 }
 
-void Player::onHit()
+void Player::OnHit()
 {
 	if (lives < 1) return;
 	lives--;
 }
 
-Vector2 Player::getPos()
+Vector2 Player::GetPos()
 {
 	return Vector2 { x_pos, height };
 }
 
-bool Player::isAlive()
+bool Player::IsAlive()
 {
 	return lives > 0;
 }

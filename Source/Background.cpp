@@ -1,5 +1,6 @@
 #include<algorithm>
 #include "Background.h"
+#include "Window.h"
 
 Background::Background()
 {
@@ -28,6 +29,6 @@ void Background::Update(float offset)
 void Background::Render()
 {
 	std::for_each(Stars.begin(), Stars.end(), [](const auto& star) {
-		DrawCircle((int)star.position.x, (int)star.position.y, star.size, star.color);
+		DrawCircle(star.position.x, star.position.y, star.size, star.color);
 		});
 }

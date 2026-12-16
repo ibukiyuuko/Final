@@ -24,9 +24,9 @@ public:
 	Player();
 	void Render(Texture2D texture); 
 	void Update();
-	void onHit();
-	Vector2 getPos();
-	bool isAlive();
+	void OnHit();
+	Vector2 GetPos();
+	bool IsAlive();
 	static constexpr float height = 70.0f;
 	float radius = 50;
 	int activeTexture = 0;

@@ -1,7 +1,6 @@
 #pragma once
 #include<vector>
 #include "raylib.h"
-#include "Window.h"
 
 class Background 
 {
@@ -13,12 +12,11 @@ class Background
 		float size = 0;
 	};
 
-	int starAmount = 600; //TODO: const
+	static constexpr int starAmount = 600;
 	std::vector<Star> Stars;
 
 public:
 	Background();
 	void Update(float offset);
 	void Render();
-
 };
