@@ -7,17 +7,16 @@ LeaderBoard::LeaderBoard()
 {
 }
 
+void LeaderBoard::CheckNewHighScore()
+{
+	auto result = std::ranges::any_of(Leaderboard, [this](const auto& board) {
+		return score > board.score;
+		});
+	newHighScore = result;
+}
+
 bool LeaderBoard::IsNewHighScore()
 {
-	auto result = std::ranges::any_of(Leaderboard, [this](const auto& player) {
-		return score > player.score;
-		});
-	if (result) {
-		newHighScore = true;
-	}
-	else {
-		newHighScore = false;
-	}
 	return newHighScore;
 }
 
@@ -28,10 +27,12 @@ void LeaderBoard::InsertNewHighScore()
 		return score > player.score;
 		});
 	Leaderboard.emplace(result, PlayerData{ name, score });
+	name.clear();
 }
 
 void LeaderBoard::Update()
 {
+	if (!newHighScore) return;
 	if (CheckCollisionPointRec(GetMousePosition(), textBox)) mouseOnText = true;
 	else mouseOnText = false;
 
@@ -50,7 +51,6 @@ void LeaderBoard::Update()
 			{
 				name.push_back(key);
 			}
-
 			key = GetCharPressed();  // Check next character in the queue
 		}
 
@@ -63,7 +63,6 @@ void LeaderBoard::Update()
 	else SetMouseCursor(MOUSE_CURSOR_DEFAULT);
 
 	framesCounter = mouseOnText ? framesCounter + 1 : 0;
-
 	// If the name is right legth and enter is pressed, exit screen by setting highscore to false and add 
 	// name + score to scoreboard
 	if (!name.empty() && IsKeyReleased(KEY_ENTER)) //TODO: extract, call by Game.cpp

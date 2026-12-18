@@ -11,7 +11,6 @@ class LeaderBoard
 		std::string name;
 		int score;
 	};
-	bool newHighScore = false;
 
 	//TEXTBOX ENTER 
 	static constexpr std::size_t maxNameLength = 8;
@@ -19,15 +18,18 @@ class LeaderBoard
 
 	const Rectangle textBox = { 600, 500, 225, 50 };
 	bool mouseOnText = false;
+	bool newHighScore = false;
 
 	int framesCounter = 0;
 	void Input();
 	void ShowBoard();
-	void InsertNewHighScore();
+	
 
 public:
 	LeaderBoard();
+	void CheckNewHighScore();
 	bool IsNewHighScore();
+	void InsertNewHighScore();
 
 	void LoadLeaderboard(); 
 	void SaveLeaderboard();
