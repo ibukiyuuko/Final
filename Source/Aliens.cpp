@@ -65,15 +65,20 @@ void Aliens::Move() {
 
 void Aliens::Render()
 {
-	//DrawRectangle((int)position.x - 25, (int)position.y, 30, 30, RED);
-	//DrawCircle((int)position.x, (int)position.y, radius, GREEN);
 	std::ranges::for_each(group, [this](auto& alien) {
 		if(alien.active)
 		{
-			Rectangle dest{ alien.position.x, alien.position.y,100,100 };
+			Rectangle dest{ alien.position.x, alien.position.y,width,height };
 			DrawTexturePro(texture, src, dest, origin, 0, WHITE);
+			DrawRectangleLinesEx(GetRectangle(alien), 2.0f, RED);
 		}
 		});
+}
+
+Rectangle Aliens::GetRectangle(alien alien)
+{
+	//return Rectangle{ alien.position.x - origin.x / 2, alien.position.y - origin.y  / 2, origin.x , origin.y };
+	return Rectangle{ alien.position.x - width / 2, alien.position.y - height  / 2, width , height };
 }
 
 bool Aliens::IsOverHeight(int playerHeight)

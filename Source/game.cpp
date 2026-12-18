@@ -100,22 +100,21 @@ void Game::Update()
 		background.Update(offset / 15);
 
 		//CHECK ALL COLLISONS HERE
-		for (int i = 0; i < projectiles.group.size(); i++) //TODO: find_if
+		for (int i = 0; i < projectiles.group.size(); i++) //TODO: range for
 		{
 			if (projectiles.group[i].type == EntityType::PLAYER_PROJECTILE)
 			{
-				//TODO: enemy bullet collision
-				for (int a = 0; a < aliens.group.size(); a++)
+				auto result = std::ranges::find_if(aliens.group, [&lazer = projectiles.group[i].lineStart, &aliens = aliens](const auto& alien) {
+					return CheckCollisionPointRec(lazer, aliens.GetRectangle(alien));
+					});
+				if (result != aliens.group.end())
 				{
-					if (CheckCollision(aliens.group[a].position, aliens.group[a].radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
-					{
-						// Kill!
-						std::cout << "Hit! \n";
-						// Set them as inactive, will be killed later
-						projectiles.group[i].active = false;
-						aliens.group[a].active = false;
-						leaderBoard.score += 100;
-					}
+					// Kill!
+					std::cout << "Hit! \n";
+					// Set them as inactive, will be killed later
+					projectiles.group[i].active = false;
+					result->active = false;
+					leaderBoard.score += 100;
 				}
 			}
 

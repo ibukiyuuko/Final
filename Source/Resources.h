@@ -11,8 +11,8 @@ struct Resources
 	Texture2D laserTexture;
 
 	Resources() {
-		std::cout << "Yay"; // yes
-		alienTexture = LoadTexture("./Assets/Alien.png");
+		std::cout << "Yay\n"; // yes
+		alienTexture = LoadTexture("./Assets/AlienS.png");
 		barrierTexture = LoadTexture("./Assets/Barrier.png");
 		shipTextures.push_back(LoadTexture("./Assets/Ship1.png"));
 		shipTextures.push_back(LoadTexture("./Assets/Ship2.png"));
