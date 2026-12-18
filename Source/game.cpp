@@ -122,7 +122,7 @@ void Game::Update()
 			//ENEMY PROJECTILES HERE
 			for (int i = 0; i < projectiles.group.size(); i++)
 			{
-				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE)
+				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE && projectiles.group[i].active == true)
 				{
 					if (CheckCollision({ player.GetPos().x, Window::HEIGHT - player.height}, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
 					{
