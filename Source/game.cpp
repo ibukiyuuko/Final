@@ -100,11 +100,11 @@ void Game::Update()
 		background.Update(offset / 15);
 
 		//CHECK ALL COLLISONS HERE
-		for (int i = 0; i < projectiles.group.size(); i++) //TODO: range for
+		for(auto& projectile : projectiles.group)
 		{
-			if (projectiles.group[i].type == EntityType::PLAYER_PROJECTILE)
+			if (projectile.type == EntityType::PLAYER_PROJECTILE)
 			{
-				auto result = std::ranges::find_if(aliens.group, [&lazer = projectiles.group[i].lineStart, &aliens = aliens](const auto& alien) {
+				auto result = std::ranges::find_if(aliens.group, [&lazer = projectile.lineStart, &aliens = aliens](const auto& alien) {
 					return CheckCollisionPointRec(lazer, aliens.GetRectangle(alien));
 					});
 				if (result != aliens.group.end())
@@ -112,32 +112,25 @@ void Game::Update()
 					// Kill!
 					std::cout << "Hit! \n";
 					// Set them as inactive, will be killed later
-					projectiles.group[i].active = false;
+					projectile.active = false;
 					result->active = false;
 					leaderBoard.score += 100;
 				}
 			}
-
-			//ENEMY PROJECTILES HERE
-			for (int i = 0; i < projectiles.group.size(); i++)
-			{
-				if (projectiles.group[i].type == EntityType::ENEMY_PROJECTILE && projectiles.group[i].active == true)
-				{
-					if (CheckCollision({ player.GetPos().x, Window::HEIGHT - player.height}, player.radius, projectiles.group[i].lineStart, projectiles.group[i].lineEnd))
-					{
-						std::cout << "dead!\n";
-						projectiles.group[i].active = false;
-						player.OnHit();
-					}
+			else if (projectile.type == EntityType::ENEMY_PROJECTILE) {
+				if (CheckCollisionPointRec(projectile.lineEnd, player.GetRectangle())) {
+					std::cout << "dead!\n";
+					projectile.active = false;
+					player.OnHit();
 				}
 			}
 
 			for (auto& wall : Walls) {
-				if (CheckCollisionPointRec(projectiles.group[i].lineStart, wall.GetRectangle())) {
+				if (CheckCollisionPointRec(projectile.lineEnd, wall.GetRectangle())) {
 					// Kill!
 					std::cout << "Hit! \n";
 					// Set them as inactive, will be killed later
-					projectiles.group[i].active = false;
+					projectile.active = false;
 					wall.OnHit();
 				}
 			}
@@ -164,7 +157,6 @@ void Game::Update()
 				Continue();
 			}
 		}
-		//if (leaderBoard.IsNewHighScore(score))
 		else
 		{
 			leaderBoard.Update();
@@ -224,70 +216,7 @@ void Game::Render()
 	}
 }
 
-bool Game::CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineStart, Vector2 lineEnd) //TODO: rewrite collision, use EntityType
-{
-	// our objective is to calculate the distance between the closest point on the line to the centre of the circle, 
-	// and determine if it is shorter than the radius.
 
-	// check if either edge of line is within circle
-	if (pointInCircle(circlePos, circleRadius, lineStart) || pointInCircle(circlePos, circleRadius, lineEnd))
-	{
-		return true;
-	}
-
-	// simplify variables
-	Vector2 A = lineStart;
-	Vector2 B = lineEnd;
-	Vector2 C = circlePos;
-
-	// calculate the length of the line
-	float length = lineLength(A, B);
-	
-	// calculate the dot product
-	float dotP = (((C.x - A.x) * (B.x - A.x)) + ((C.y - A.y) * (B.y - A.y))) / pow(length, 2);
-
-	// use dot product to find closest point
-	float closestX = A.x + (dotP * (B.x - A.x));
-	float closestY = A.y + (dotP * (B.y - A.y));
-
-	//find out if coordinates are on the line.
-	// we do this by comparing the distance of the dot to the edges, with two vectors
-	// if the distance of the vectors combined is the same as the length the point is on the line
-
-	//since we are using floating points, we will allow the distance to be slightly innaccurate to create a smoother collision
-	float buffer = 0.1;
-
-	float closeToStart = lineLength(A, { closestX, closestY }); //closestX + Y compared to line Start
-	float closeToEnd = lineLength(B, { closestX, closestY });	//closestX + Y compared to line End
-
-	float closestLength = closeToStart + closeToEnd;
-
-	if (closestLength == length + buffer || closestLength == length - buffer)
-	{
-		//Point is on the line!
-
-		//Compare length between closest point and circle centre with circle radius
-
-		float closeToCentre = lineLength(A, { closestX, closestY }); //closestX + Y compared to circle centre
-
-		if (closeToCentre < circleRadius)
-		{
-			//Line is colliding with circle!
-			return true;
-		}
-		else
-		{
-			//Line is not colliding
-			return false;
-		}
-	}
-	else
-	{
-		// Point is not on the line, line is not colliding
-		return false;
-	}
-
-}
 
 
 
