@@ -9,33 +9,25 @@ LeaderBoard::LeaderBoard()
 
 bool LeaderBoard::IsNewHighScore()
 {
-	newHighScore = score > Leaderboard[4].score;
+	auto result = std::ranges::any_of(Leaderboard, [this](const auto& player) {
+		return score > player.score;
+		});
+	if (result) {
+		newHighScore = true;
+	}
+	else {
+		newHighScore = false;
+	}
 	return newHighScore;
-	//if (score > Leaderboard[4].score)
-	//{
-	//	return true;
-	//}
-	//return false;
 }
 
-void LeaderBoard::InsertNewHighScore(std::string name)
+void LeaderBoard::InsertNewHighScore()
 {
-	PlayerData newData;
-	newData.name = name;
-	newData.score = score;
-
-	for (int i = 0; i < Leaderboard.size(); i++) // TODO: algorithm
-	{
-		if (newData.score > Leaderboard[i].score)
-		{
-
-			Leaderboard.insert(Leaderboard.begin() + i, newData);
-
-			Leaderboard.pop_back();
-
-			i = Leaderboard.size();
-		}
-	}
+	Leaderboard.pop_back();
+	auto result = std::ranges::find_if(Leaderboard, [this](const auto& player) {
+		return score > player.score;
+		});
+	Leaderboard.emplace(result, PlayerData{ name, score });
 }
 
 void LeaderBoard::Update()
@@ -50,49 +42,34 @@ void LeaderBoard::Update()
 
 		// Get char pressed on the queue
 		int key = GetCharPressed();
-
 		// Check if more characters have been pressed on the same frame
 		while (key > 0)
 		{
 			// NOTE: Only allow keys in range [32..125]
-			if ((key >= 32) && (key <= 125) && (letterCount < 9))
+			if ((key >= 32) && (key <= 125) && (name.size() < maxNameLength))
 			{
-				name[letterCount] = (char)key;
-				name[letterCount + 1] = '\0'; // Add null terminator at the end of the string.
-				letterCount++;
+				name.push_back(key);
 			}
 
 			key = GetCharPressed();  // Check next character in the queue
 		}
 
 		//Remove chars 
-		if (IsKeyPressed(KEY_BACKSPACE))
+		if (IsKeyPressed(KEY_BACKSPACE) && !name.empty())
 		{
-			letterCount--;
-			if (letterCount < 0) letterCount = 0;
-			name[letterCount] = '\0';
+			name.pop_back();
 		}
 	}
 	else SetMouseCursor(MOUSE_CURSOR_DEFAULT);
 
-	if (mouseOnText)
-	{
-		framesCounter++;
-	}
-	else
-	{
-		framesCounter = 0;
-	}
+	framesCounter = mouseOnText ? framesCounter + 1 : 0;
 
 	// If the name is right legth and enter is pressed, exit screen by setting highscore to false and add 
 	// name + score to scoreboard
-	if (letterCount > 0 && letterCount < 9 && IsKeyReleased(KEY_ENTER))
+	if (!name.empty() && IsKeyReleased(KEY_ENTER)) //TODO: extract, call by Game.cpp
 	{
-		std::string nameEntry(name);
-
-		//InsertNewHighScore(nameEntry);
-
 		newHighScore = false;
+		InsertNewHighScore();
 	}
 }
 
@@ -112,29 +89,19 @@ void LeaderBoard::Input() {
 		DrawRectangleLines((int)textBox.x, (int)textBox.y, (int)textBox.width, (int)textBox.height, DARKGRAY);
 	}
 	//Draw the name being typed out
-	DrawText(name, (int)textBox.x + 5, (int)textBox.y + 8, 40, MAROON);
+	DrawText(name.c_str(), (int)textBox.x + 5, (int)textBox.y + 8, 40, MAROON);
 
 	//Draw the text explaining how many characters are used
-	DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, 8), 600, 600, 20, YELLOW);
+	DrawText(TextFormat("INPUT CHARS: %i/%i", name.size(), 8), 600, 600, 20, YELLOW);
 	if (mouseOnText) //TODO: find_if
 	{
-		if (letterCount < 9)
+		if (((framesCounter / 20) % 2) == 0)
 		{
-			// Draw blinking underscore char
-			if (((framesCounter / 20) % 2) == 0)
-			{
-				DrawText("_", (int)textBox.x + 8 + MeasureText(name, 40), (int)textBox.y + 12, 40, MAROON);
-			}
-		}
-		else
-		{
-			//Name needs to be shorter
-			DrawText("Press BACKSPACE to delete chars...", 600, 650, 20, YELLOW);
+			DrawText("_", (int)textBox.x + 8 + MeasureText(name.c_str(), 40), (int)textBox.y + 12, 40, MAROON);
 		}
 	}
-	// Explain how to continue when name is input
-	if (letterCount > 0 && letterCount < 9)
-	{
+	if (!name.empty()) {
+		DrawText("Press BACKSPACE to delete chars...", 600, 650, 20, YELLOW);
 		DrawText("PRESS ENTER TO CONTINUE", 600, 800, 40, YELLOW);
 	}
 }
@@ -142,15 +109,14 @@ void LeaderBoard::Input() {
 void LeaderBoard::ShowBoard() {
 	// If no highscore or name is entered, show scoreboard and call it a day
 	DrawText("PRESS ENTER TO CONTINUE", 600, 200, 40, YELLOW);
-
 	DrawText("LEADERBOARD", 50, 100, 40, YELLOW);
 
-	for (int i = 0; i < Leaderboard.size(); i++) //TODO: for_each
-	{
-		char* tempNameDisplay = Leaderboard[i].name.data();
-		DrawText(tempNameDisplay, 50, 140 + (i * 40), 40, YELLOW);
-		DrawText(TextFormat("%i", Leaderboard[i].score), 350, 140 + (i * 40), 40, YELLOW);
-	}
+	int y = 140;
+	std::ranges::for_each(Leaderboard, [&y](const auto& player) {
+		DrawText(player.name.c_str(), 50, y, 40, YELLOW);
+		DrawText(TextFormat("%i", player.score), 350, y, 40, YELLOW);
+		y += 40;
+		});
 }
 
 void LeaderBoard::Render()

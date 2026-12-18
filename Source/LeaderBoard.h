@@ -14,24 +14,23 @@ class LeaderBoard
 	bool newHighScore = false;
 
 	//TEXTBOX ENTER 
-	char name[9 + 1] = "\0";      //One extra space required for null terminator char '\0'
-	int letterCount = 0;
+	static constexpr std::size_t maxNameLength = 8;
+	std::string name{};
 
-	Rectangle textBox = { 600, 500, 225, 50 }; //TODO: const
+	const Rectangle textBox = { 600, 500, 225, 50 };
 	bool mouseOnText = false;
 
 	int framesCounter = 0;
 	void Input();
 	void ShowBoard();
+	void InsertNewHighScore();
 
 public:
 	LeaderBoard();
-	bool IsNewHighScore(); //TODO: move into leaderBoard
+	bool IsNewHighScore();
 
-	void InsertNewHighScore(std::string name); //TODO: move into leaderBoard
-
-	void LoadLeaderboard(); //TODO: move into leaderBoard
-	void SaveLeaderboard(); //TODO: move into leaderBoard
+	void LoadLeaderboard(); 
+	void SaveLeaderboard();
 
 	int score = 0;
 	std::vector<PlayerData> Leaderboard = { { "Player 1", 500 },{ "Player 2", 400 },{ "Player 3", 300 },{ "Player 4", 200 },{ "Player 5", 100 } };
