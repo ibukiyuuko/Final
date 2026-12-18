@@ -1,6 +1,5 @@
 #pragma once
 #include<vector>
-
 #include "raylib.h"
 #include "EntityType.h"
 

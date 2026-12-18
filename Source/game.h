@@ -1,14 +1,12 @@
 #pragma once
 #include <vector>
-#include <string>
-
 #include "raylib.h"
 #include "Resources.h"
 #include "Window.h"
 #include "Background.h"
 #include "Wall.h"
 #include "Aliens.h"
-#include "Projectile.h"
+#include "Projectiles.h"
 #include "Player.h"
 #include "LeaderBoard.h"
 
@@ -28,7 +26,6 @@ class Game
 	void Start(); 
 	void End(); 
 	void Continue();
-	bool CheckCollision(Vector2 circlePos, float circleRadius, Vector2 lineTop, Vector2 lineBottom); 
 
 public:
 	// Gamestate

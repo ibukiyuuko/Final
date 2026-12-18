@@ -54,7 +54,7 @@
     <ClInclude Include="Source\EntityType.h">
       <Filter>Header Files\DataType</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Projectile.h">
+    <ClInclude Include="Source\Projectiles.h">
       <Filter>Header Files\Game</Filter>
     </ClInclude>
     <ClInclude Include="Source\Player.h">
@@ -106,7 +106,7 @@
     <ClCompile Include="Source\Aliens.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Projectile.cpp">
+    <ClCompile Include="Source\Projectiles.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
     <ClCompile Include="Source\Player.cpp">
