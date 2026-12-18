@@ -12,8 +12,8 @@ struct Resources
 
 	Resources() {
 		std::cout << "Yay\n"; // yes
-		alienTexture = LoadTexture("./Assets/AlienS.png");
-		barrierTexture = LoadTexture("./Assets/Barrier.png");
+		alienTexture = LoadTexture("./Assets/Alien.png");
+		barrierTexture = LoadTexture("./Assets/BarrierS.png");
 		shipTextures.push_back(LoadTexture("./Assets/Ship1.png"));
 		shipTextures.push_back(LoadTexture("./Assets/Ship2.png"));
 		shipTextures.push_back(LoadTexture("./Assets/Ship3.png"));

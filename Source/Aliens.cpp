@@ -77,7 +77,6 @@ void Aliens::Render()
 
 Rectangle Aliens::GetRectangle(alien alien)
 {
-	//return Rectangle{ alien.position.x - origin.x / 2, alien.position.y - origin.y  / 2, origin.x , origin.y };
 	return Rectangle{ alien.position.x - width / 2, alien.position.y - height  / 2, width , height };
 }
 

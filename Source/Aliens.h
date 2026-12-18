@@ -12,10 +12,10 @@ class Aliens
 		bool active = true;
 	};
 
-	static constexpr Rectangle src{ 0, 0, 336, 224 };
-	static constexpr Vector2 origin{ 50, 45 };
+	static constexpr Rectangle src{ 0, 0, 352, 352 };
+	static constexpr Vector2 origin{ 50, 50 };
 	static constexpr int width = 100;
-	static constexpr int height = 90;
+	static constexpr int height = 100;
 	static constexpr int formatRow = 5;
 	static constexpr int formatCol = 8;
 	static constexpr int alienSpacing = 100;

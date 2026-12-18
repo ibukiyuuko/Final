@@ -18,12 +18,12 @@ void Wall::Render()
 	Rectangle dest{ position.x, position.y, width, height };
 	DrawTexturePro(texture, src, dest, origin, 0, WHITE);
 	DrawText(TextFormat("%i", health), position.x - 21, position.y + 10, 40, RED);
-	//DrawRectangleLinesEx(GetRectangle(), 2.0f, GREEN);  //show collider
+	DrawRectangleLinesEx(GetRectangle(), 2.0f, GREEN);  //show collider
 }
 
 Rectangle Wall::GetRectangle()
 {
-	return Rectangle{ position.x - (width-32) / 2, position.y - (height-74) / 2, (width - 32), (height - 74) }; //TODO: too ugly
+	return Rectangle{ position.x - width / 2, position.y - height / 2, width, height }; //TODO: too ugly
 }
 
 void Wall::OnHit()

@@ -3,10 +3,10 @@
 
 class Wall
 {
-	static constexpr Rectangle src{ 0, 0, 704, 704 };
-	static constexpr Vector2 origin{ 100, 100 };
+	static constexpr Rectangle src{ 0, 0, 584, 292 };
+	static constexpr Vector2 origin{ 100, 50 };
 	static constexpr int width = 200;
-	static constexpr int height = 200;
+	static constexpr int height = 100;
 	Texture2D texture{};
 	Vector2 position{};
 	int health = 50;
