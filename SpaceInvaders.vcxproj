@@ -84,6 +84,7 @@
     <ClInclude Include="Source\Background.h" />
     <ClInclude Include="Source\EntityType.h" />
     <ClInclude Include="Source\Game.h" />
+    <ClInclude Include="Source\LeaderBoard.h" />
     <ClInclude Include="Source\Level.h" />
     <ClInclude Include="Source\Player.h" />
     <ClInclude Include="Source\Projectile.h" />
@@ -125,6 +126,7 @@
     <ClCompile Include="Source\Aliens.cpp" />
     <ClCompile Include="Source\Background.cpp" />
     <ClCompile Include="Source\Game.cpp" />
+    <ClCompile Include="Source\LeaderBoard.cpp" />
     <ClCompile Include="Source\Level.cpp" />
     <ClCompile Include="Source\main.cpp" />
     <ClCompile Include="Source\Player.cpp" />

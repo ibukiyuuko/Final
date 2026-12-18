@@ -5,11 +5,6 @@
 
 class Player
 {
-	struct PlayerData
-	{
-		std::string name;
-		int score;
-	};
 	static constexpr float speed = 7;
 	static constexpr Rectangle src{ 0, 0, 352, 352 };
 	static constexpr Vector2 origin{ 50, 50 };
