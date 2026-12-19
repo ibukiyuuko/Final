@@ -27,12 +27,12 @@ void LeaderBoard::InsertNewHighScore()
 		return score > player.score;
 		});
 	Leaderboard.emplace(result, PlayerData{ name, score });
-	name.clear();
+	name = {};
 }
 
 void LeaderBoard::Update()
 {
-	if (!newHighScore) return;
+	//if (!newHighScore) return;
 	if (CheckCollisionPointRec(GetMousePosition(), textBox)) mouseOnText = true;
 	else mouseOnText = false;
 

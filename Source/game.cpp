@@ -10,7 +10,6 @@
 float lineLength(Vector2 A, Vector2 B) //Uses pythagoras to calculate the length of a line
 {
 	float length = sqrtf(pow(B.x - A.x, 2) + pow(B.y - A.y, 2));
-
 	return length;
 }
 
@@ -35,11 +34,11 @@ void Game::Start()
 void Game::End()
 {
 	//SAVE SCORE AND UPDATE SCOREBOARD
-	projectiles.group.clear();
+	projectiles = { resources.laserTexture };
+	aliens = { resources.alienTexture };
+	player = {};
 	Walls.clear();
-	aliens.group.clear();
-	//newHighScore = CheckNewHighScore();
-	//isHighScore = leaderBoard.IsNewHighScore();
+	leaderBoard.CheckNewHighScore();
 	gameState = State::ENDSCREEN;
 }
 
@@ -81,7 +80,7 @@ void Game::Update()
 		}
 
 		Vector2 cornerPos = { 0, player.height };
-		auto offset = lineLength(player.GetPos(), cornerPos) * -1;
+		auto offset = lineLength(player.GetPos(), cornerPos) * -1; //TODO: use raylib
 		background.Update(offset / 15);
 
 		//CHECK ALL COLLISONS HERE
@@ -124,7 +123,7 @@ void Game::Update()
 		//MAKE PROJECTILE
 		if (IsKeyPressed(KEY_SPACE)) //TODO: use Player::Shoot()
 		{
-			Vector2 pos = { player.GetPos().x, static_cast<float>(Window::HEIGHT) - 130};
+			Vector2 pos = { player.GetPos().x, player.GetPos().y };
 			projectiles.Spawn(EntityType::PLAYER_PROJECTILE, pos);
 		}
 
@@ -135,7 +134,6 @@ void Game::Update()
 	}
 	case State::ENDSCREEN:
 		//Exit endscreen
-		leaderBoard.CheckNewHighScore();
 		if(!leaderBoard.IsNewHighScore())
 		{
 			if (IsKeyReleased(KEY_ENTER))
@@ -154,7 +152,6 @@ void Game::Update()
 	}
 }
 
-
 void Game::Render()
 {
 	switch (gameState)
@@ -172,7 +169,7 @@ void Game::Render()
 
 		//DrawText("GAMEPLAY", 50, 30, 40, YELLOW);
 		DrawText(TextFormat("Score: %i", leaderBoard.score), 50, 20, 40, YELLOW);
-		DrawText(TextFormat("Lives: %i", player.lives), 50, 70, 40, YELLOW); //TODO: move to leaderboard?
+		DrawText(TextFormat("Lives: %i", player.lives), 50, 70, 40, YELLOW); 
 
 		//player rendering 
 		player.Render(resources.shipTextures[player.activeTexture]);
@@ -201,66 +198,4 @@ void Game::Render()
 		break;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*LEGACY CODE
-	// our objective is to calculate the distance between the closest point of the line to the centre of the circle,
-	// and determine if it is shorter than the radius.
-
-	// we can imagine the edges of the line and circle centre to form a triangle. calculating the height of the
-	// triangle will give us the distance, if the line serves as the base
-
-	// simplify variables
-	Vector2 A = lineStart;
-	Vector2 B = lineEnd;
-	Vector2 C = circlePos;
-
-	// calculate area using determinant method
-
-	float triangle_area = fabsf(A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y)) / 2;
-
-
-	// Caculate vectors AB to calculate base length
-	Vector2 AB;
-	AB.x = B.x - A.x;
-	AB.y = B.y - A.y;
-
-	//get the base length
-	float trangle_base_length = (float)sqrt(pow(AB.x, 2) + pow(AB.y, 2));
-
-	// we double the area to turn in into a rectangle, and then divide the base length to get the height.
-	float triangle_height = (triangle_area * 2 ) / trangle_base_length;
-
-	std::cout << triangle_area << "\n";
-
-	if (triangle_height < circleRadius)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
-
-
-	*/
 
