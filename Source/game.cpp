@@ -6,13 +6,6 @@
 #include <ranges>
 #include<algorithm>
 
-// MATH FUNCTIONS
-float lineLength(Vector2 A, Vector2 B) //Uses pythagoras to calculate the length of a line
-{
-	float length = sqrtf(pow(B.x - A.x, 2) + pow(B.y - A.y, 2));
-	return length;
-}
-
 Game::Game()
 {
 }
@@ -63,6 +56,7 @@ void Game::Update()
 		if (IsKeyReleased(KEY_Q))
 		{
 			End();
+			return;
 		}
 
 		player.Update();
@@ -71,17 +65,16 @@ void Game::Update()
 		std::ranges::for_each(Walls, [](auto& wall) {
 			wall.Update();
 			});
+		auto offset = (player.GetPos().x - Window::WIDTH/2) * -1; 
+		background.Update(offset/15);
 
-		if (aliens.IsOverHeight(player.height) || !player.IsAlive()) { //TODO: Fix the height
+		if (aliens.IsOverHeight(player.GetPos().y) || !player.IsAlive()) { //TODO: Fix the height
 			End();
+			return;
 		}
 		if (auto alienLaserPos = aliens.Shoot()) {
 			projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLaserPos);
 		}
-
-		Vector2 cornerPos = { 0, player.height };
-		auto offset = lineLength(player.GetPos(), cornerPos) * -1; //TODO: use raylib
-		background.Update(offset / 15);
 
 		//CHECK ALL COLLISONS HERE
 		for(auto& projectile : projectiles.group)
