@@ -8,25 +8,13 @@ Game::Game() {}
 
 void Game::Start()
 {
-	// creating walls 
-	float wall_distance = Window::WIDTH / (wallCount + 1);
-	for (int i = 0; i < wallCount; i++)
-	{
-		Wall newWalls(Vector2{ wall_distance * (i + 1), Window::HEIGHT - 250}, resources.barrierTexture);
-		Walls.push_back(newWalls); 
-	}
-	//reset score
-	leaderBoard.score = 0;
+	Reset();
 	gameState = State::GAMEPLAY;
 }
 
 void Game::End()
 {
 	//SAVE SCORE AND UPDATE SCOREBOARD
-	projectiles = { resources.laserTexture };
-	aliens = { resources.alienTexture };
-	player = {};
-	Walls.clear();
 	leaderBoard.CheckNewHighScore();
 	gameState = State::ENDSCREEN;
 }
@@ -35,6 +23,22 @@ void Game::Continue()
 {
 	//SaveLeaderboard();
 	gameState = State::STARTSCREEN;
+}
+
+void Game::Reset() {
+	projectiles = { resources.laserTexture };
+	aliens = { resources.alienTexture };
+	player = {};
+	Walls.clear();
+	// creating walls 
+	float wall_distance = Window::WIDTH / (wallCount + 1);
+	for (int i = 0; i < wallCount; i++)
+	{
+		Wall newWalls(Vector2{ wall_distance * (i + 1), Window::HEIGHT - 250 }, resources.barrierTexture);
+		Walls.push_back(newWalls);
+	}
+	//reset score
+	leaderBoard.score = 0;
 }
 
 void Game::Update()
@@ -111,34 +115,28 @@ void Game::UpdateGamePlay() {
 	}
 
 	player.Update();
-	aliens.Update();
-	projectiles.Update();
-	std::ranges::for_each(Walls, [](auto& wall) {
-		wall.Update();
-		});
 	auto offset = (player.GetPos().x - Window::WIDTH / 2) * -1;
 	background.Update(offset / 15);
-
-	if (aliens.IsOverHeight(player.GetPos().y) || !player.IsAlive()) { 
+	aliens.Update();
+	if (aliens.IsOverHeight(player.GetPos().y) || !player.IsAlive()) {
 		End();
 		return;
 	}
+
 	if (auto alienLaserPos = aliens.Shoot()) {
 		projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLaserPos);
 	}
-
-	//CHECK ALL COLLISONS HERE
-	CheckCollision();
-
-	//MAKE PROJECTILE
-	if (IsKeyPressed(KEY_SPACE)) 
+	if (IsKeyPressed(KEY_SPACE))
 	{
 		projectiles.Spawn(EntityType::PLAYER_PROJECTILE, player.GetPos());
 	}
+	projectiles.Update();
 
-	std::erase_if(Walls, [](auto& wall) {
-		return !wall.IsActive();
+	CheckCollision();
+	std::ranges::for_each(Walls, [](auto& wall) {
+		wall.Update();
 		});
+	
 }
 
 void Game::UpdateEndScreen() {
@@ -155,7 +153,7 @@ void Game::UpdateEndScreen() {
 	}
 }
 
-void Game::CheckCollision() {
+void Game::CheckCollision() { //TODO: if there's a better way to reduce coupling
 	for (auto& projectile : projectiles.group)
 	{
 		if (projectile.type == EntityType::PLAYER_PROJECTILE)
@@ -191,5 +189,8 @@ void Game::CheckCollision() {
 			}
 		}
 	}
+	std::erase_if(Walls, [](auto& wall) {
+		return !wall.IsActive();
+		});
 }
 

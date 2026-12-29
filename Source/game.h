@@ -36,6 +36,8 @@ class Game
 	void Start(); 
 	void End(); 
 	void Continue();
+	void Reset();
+
 	void UpdateStartScreen();
 	void UpdateGamePlay();
 	void UpdateEndScreen();
