@@ -82,8 +82,8 @@ Rectangle Aliens::GetRectangle(alien alien)
 
 bool Aliens::IsOverHeight(int playerHeight)
 {
-	auto result = std::ranges::any_of(group, [playerHeight](auto& a) {
-		return a.position.y > Window::HEIGHT - playerHeight;
+	auto result = std::ranges::any_of(group, [playerHeight](const auto& a) {
+		return a.position.y + height / 2 > playerHeight;
 		});
 	return result;
 }
