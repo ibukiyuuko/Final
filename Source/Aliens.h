@@ -8,7 +8,6 @@ class Aliens
 {
 	struct alien {
 		Vector2 position = { 0, 0 };
-		float radius = 30;
 		bool active = true;
 	};
 
@@ -21,7 +20,7 @@ class Aliens
 	static constexpr int alienSpacing = 100;
 	static constexpr int formationX = 100;
 	static constexpr int formationY = 50;
-	static constexpr int speed = 2;
+	static constexpr int speed = 5;
 
 	Texture2D texture{};
 	float shootTimer = 0; 

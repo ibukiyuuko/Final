@@ -4,8 +4,6 @@
 
 Player::Player()
 {
-	//x_pos = Window::WIDTH / 2;
-	//std::cout << "Find Player -X:" << Window::WIDTH / 2 << "Find Player -Y" << Window::HEIGHT - player_base_height << std::endl;
 }
 
 void Player::Update()
@@ -20,10 +18,9 @@ void Player::Update()
 	{
 		direction++;
 	}
-	position.x += speed * direction;
-	position.x = std::clamp(position.x, 0 + radius, Window::WIDTH - radius);
-	timer += GetFrameTime();
+	position.x = std::clamp<float>(position.x + speed * direction, width / 2, Window::WIDTH - width / 2);
 
+	timer += GetFrameTime();
 	if (timer > 0.4 && activeTexture == 2)
 	{
 		activeTexture = 0;
@@ -40,6 +37,11 @@ void Player::OnHit()
 {
 	if (lives < 1) return;
 	lives--;
+}
+
+void Player::Shoot()
+{
+
 }
 
 Vector2 Player::GetPos()
