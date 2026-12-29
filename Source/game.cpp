@@ -2,13 +2,9 @@
 #include <iostream>
 #include <vector>
 #include <chrono>
-#include <fstream>
-#include <ranges>
 #include<algorithm>
 
-Game::Game()
-{
-}
+Game::Game() {}
 
 void Game::Start()
 {
@@ -46,98 +42,15 @@ void Game::Update()
 	switch (gameState)
 	{
 	case State::STARTSCREEN:
-		if (IsKeyReleased(KEY_SPACE))
-		{
-			Start();
-		}
+		UpdateStartScreen();
 		break;
 	case State::GAMEPLAY:
 	{
-		if (IsKeyReleased(KEY_Q))
-		{
-			End();
-			return;
-		}
-
-		player.Update();
-		aliens.Update();
-		projectiles.Update();
-		std::ranges::for_each(Walls, [](auto& wall) {
-			wall.Update();
-			});
-		auto offset = (player.GetPos().x - Window::WIDTH/2) * -1; 
-		background.Update(offset/15);
-
-		if (aliens.IsOverHeight(player.GetPos().y) || !player.IsAlive()) { //TODO: Fix the height
-			End();
-			return;
-		}
-		if (auto alienLaserPos = aliens.Shoot()) {
-			projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLaserPos);
-		}
-
-		//CHECK ALL COLLISONS HERE
-		for(auto& projectile : projectiles.group)
-		{
-			if (projectile.type == EntityType::PLAYER_PROJECTILE)
-			{
-				auto result = std::ranges::find_if(aliens.group, [&lazer = projectile.lineStart, &aliens = aliens](const auto& alien) {
-					return CheckCollisionPointRec(lazer, aliens.GetRectangle(alien));
-					});
-				if (result != aliens.group.end())
-				{
-					// Kill!
-					std::cout << "Hit! \n";
-					// Set them as inactive, will be killed later
-					projectile.active = false;
-					result->active = false;
-					leaderBoard.score += 100;
-				}
-			}
-			else if (projectile.type == EntityType::ENEMY_PROJECTILE) {
-				if (CheckCollisionPointRec(projectile.lineEnd, player.GetRectangle())) {
-					std::cout << "dead!\n";
-					projectile.active = false;
-					player.OnHit();
-				}
-			}
-
-			for (auto& wall : Walls) {
-				if (CheckCollisionPointRec(projectile.lineEnd, wall.GetRectangle())) {
-					// Kill!
-					std::cout << "Hit! \n";
-					// Set them as inactive, will be killed later
-					projectile.active = false;
-					wall.OnHit();
-				}
-			}
-		}
-
-		//MAKE PROJECTILE
-		if (IsKeyPressed(KEY_SPACE)) //TODO: use Player::Shoot()
-		{
-			Vector2 pos = { player.GetPos().x, player.GetPos().y };
-			projectiles.Spawn(EntityType::PLAYER_PROJECTILE, pos);
-		}
-
-		std::erase_if(Walls, [](auto& wall) {
-			return !wall.IsActive();
-			});
+		UpdateGamePlay();
 	break;
 	}
 	case State::ENDSCREEN:
-		//Exit endscreen
-		if(!leaderBoard.IsNewHighScore())
-		{
-			if (IsKeyReleased(KEY_ENTER))
-			{
-				Continue();
-			}
-		}
-		else
-		{
-			leaderBoard.Update();
-		}
+		UpdateEndScreen();
 		break;
 	default:
 		//SHOULD NOT HAPPEN
@@ -151,7 +64,7 @@ void Game::Render()
 	{
 	case State::STARTSCREEN:
 		//Code
-		DrawText("SPACE INVADERS", 200, 100, 160, YELLOW); //TODO: renderManager
+		DrawText("SPACE INVADERS", 200, 100, 160, YELLOW); 
 		DrawText("PRESS SPACE TO BEGIN", 200, 350, 40, YELLOW);
 
 		break;
@@ -164,21 +77,12 @@ void Game::Render()
 		DrawText(TextFormat("Score: %i", leaderBoard.score), 50, 20, 40, YELLOW);
 		DrawText(TextFormat("Lives: %i", player.lives), 50, 70, 40, YELLOW); 
 
-		//player rendering 
 		player.Render(resources.shipTextures[player.activeTexture]);
-
-		//projectile rendering
 		projectiles.Render();
-
-		// wall rendering 
-		for (int i = 0; i < Walls.size(); i++) //TODO: for_each
-		{
-			Walls[i].Render(); 
-		}
-
-		//alien rendering  
 		aliens.Render();
-
+		for (auto& wall : Walls) {
+			wall.Render();
+		}
 		break;
 	case State::ENDSCREEN:
 		//Code
@@ -189,6 +93,103 @@ void Game::Render()
 	default:
 		//SHOULD NOT HAPPEN
 		break;
+	}
+}
+
+void Game::UpdateStartScreen() {
+	if (IsKeyReleased(KEY_SPACE))
+	{
+		Start();
+	}
+}
+
+void Game::UpdateGamePlay() {
+	if (IsKeyReleased(KEY_Q))
+	{
+		End();
+		return;
+	}
+
+	player.Update();
+	aliens.Update();
+	projectiles.Update();
+	std::ranges::for_each(Walls, [](auto& wall) {
+		wall.Update();
+		});
+	auto offset = (player.GetPos().x - Window::WIDTH / 2) * -1;
+	background.Update(offset / 15);
+
+	if (aliens.IsOverHeight(player.GetPos().y) || !player.IsAlive()) { 
+		End();
+		return;
+	}
+	if (auto alienLaserPos = aliens.Shoot()) {
+		projectiles.Spawn(EntityType::ENEMY_PROJECTILE, *alienLaserPos);
+	}
+
+	//CHECK ALL COLLISONS HERE
+	CheckCollision();
+
+	//MAKE PROJECTILE
+	if (IsKeyPressed(KEY_SPACE)) 
+	{
+		projectiles.Spawn(EntityType::PLAYER_PROJECTILE, player.GetPos());
+	}
+
+	std::erase_if(Walls, [](auto& wall) {
+		return !wall.IsActive();
+		});
+}
+
+void Game::UpdateEndScreen() {
+	if (!leaderBoard.IsNewHighScore())
+	{
+		if (IsKeyReleased(KEY_ENTER))
+		{
+			Continue();
+		}
+	}
+	else
+	{
+		leaderBoard.Update();
+	}
+}
+
+void Game::CheckCollision() {
+	for (auto& projectile : projectiles.group)
+	{
+		if (projectile.type == EntityType::PLAYER_PROJECTILE)
+		{
+			auto result = std::ranges::find_if(aliens.group, [&lazer = projectile.lineStart, &aliens = aliens](const auto& alien) {
+				return CheckCollisionPointRec(lazer, aliens.GetRectangle(alien));
+				});
+			if (result != aliens.group.end())
+			{
+				// Kill!
+				std::cout << "Hit! \n";
+				// Set them as inactive, will be killed later
+				projectile.active = false;
+				result->active = false;
+				leaderBoard.score += 100;
+			}
+		}
+		else if (projectile.type == EntityType::ENEMY_PROJECTILE) {
+			if (CheckCollisionPointRec(projectile.lineEnd, player.GetRectangle())) {
+				std::cout << "dead!\n";
+				projectile.active = false;
+				player.OnHit();
+			}
+		}
+
+		for (auto& wall : Walls) {
+			if (CheckCollisionPointRec(projectile.lineEnd, wall.GetRectangle())) {
+				// Kill!
+				std::cout << "Hit! \n";
+				// Set them as inactive, will be killed later
+				projectile.active = false;
+				wall.OnHit();
+			}
+		}
 	}
 }
 

@@ -21,28 +21,28 @@ enum struct State
 class Game
 {
 	static constexpr int wallCount = 5; //TODO: find a better place
-	bool isHighScore = false;
-
-	void Start(); 
-	void End(); 
-	void Continue();
-
-public:
-	// Gamestate
 	State gameState = State::STARTSCREEN;
 	Window window{};
 	Resources resources{};
-	Background background{}; 
+	Background background{};
+
 	Player player{};
 	Projectiles projectiles{ resources.laserTexture };
 	Aliens aliens{ resources.alienTexture };
 	std::vector<Wall> Walls{};
+
 	LeaderBoard leaderBoard{};
 
-	Game();
-	// Score
-	//int score; //TODO: keep the variable public in game, can be changed by an interface 
-	
+	void Start(); 
+	void End(); 
+	void Continue();
+	void UpdateStartScreen();
+	void UpdateGamePlay();
+	void UpdateEndScreen();
+	void CheckCollision();
+
+public:
+	Game();	
 	void Update();
 	void Render();
 };
