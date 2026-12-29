@@ -25,7 +25,7 @@ class Aliens
 	Texture2D texture{};
 	float shootTimer = 0; 
 	bool moveRight = true;
-	EntityType type = EntityType::ENEMY;
+	//EntityType type = EntityType::ENEMY;
 
 	void Spawn();
 	void Move();
@@ -35,7 +35,7 @@ public:
 	Aliens(Texture2D texture);
 	void Update();
 	void Render();
-	Rectangle GetRectangle(alien alien);
-	bool IsOverHeight(int playerHeight);
+	Rectangle GetRectangle(alien alien) const;
+	bool IsOverHeight(int playerHeight) const;
 	std::optional<Vector2> Shoot();
 };

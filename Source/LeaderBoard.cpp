@@ -7,7 +7,7 @@ LeaderBoard::LeaderBoard()
 {
 }
 
-void LeaderBoard::CheckNewHighScore()
+void LeaderBoard::CheckNewHighScore() 
 {
 	auto result = std::ranges::any_of(Leaderboard, [this](const auto& board) {
 		return score > board.score;
@@ -15,7 +15,7 @@ void LeaderBoard::CheckNewHighScore()
 	newHighScore = result;
 }
 
-bool LeaderBoard::IsNewHighScore()
+bool LeaderBoard::IsNewHighScore() const
 {
 	return newHighScore;
 }
@@ -105,7 +105,7 @@ void LeaderBoard::Input() {
 	}
 }
 
-void LeaderBoard::ShowBoard() {
+void LeaderBoard::ShowBoard() const {
 	// If no highscore or name is entered, show scoreboard and call it a day
 	DrawText("PRESS ENTER TO CONTINUE", 600, 200, 40, YELLOW);
 	DrawText("LEADERBOARD", 50, 100, 40, YELLOW);

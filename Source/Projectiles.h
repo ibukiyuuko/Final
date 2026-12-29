@@ -26,5 +26,4 @@ public:
 	void Update();
 	void Render();
 	void Spawn(EntityType type, Vector2 pos);
-	bool IsActive();
-};
+}; 

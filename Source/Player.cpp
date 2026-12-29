@@ -39,22 +39,17 @@ void Player::OnHit()
 	lives--;
 }
 
-void Player::Shoot()
-{
-
-}
-
-Vector2 Player::GetPos()
+Vector2 Player::GetPos() const 
 {
 	return position;
 }
 
-Rectangle Player::GetRectangle()
+Rectangle Player::GetRectangle() const
 {
 	return Rectangle{ position.x - width / 2, position.y - height / 2, width , height };
 }
 
-bool Player::IsAlive()
+bool Player::IsAlive() const
 {
 	return lives > 0;
 }

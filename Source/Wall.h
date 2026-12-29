@@ -1,4 +1,5 @@
 #pragma once
+#include<vector>
 #include "raylib.h"
 
 class Wall
@@ -7,16 +8,16 @@ class Wall
 	static constexpr Vector2 origin{ 100, 50 };
 	static constexpr int width = 200;
 	static constexpr int height = 100;
-	Texture2D texture{};
 	Vector2 position{};
 	int health = 50;
 	bool active = true;
+	Texture2D texture{};
 
 public:
 	Wall(Vector2 position, Texture2D texture);
 	void Update();
 	void Render();
-	Rectangle GetRectangle();
+	Rectangle GetRectangle() const;
 	void OnHit();
-	bool IsActive();
+	bool IsActive() const;
 };

@@ -21,7 +21,7 @@ void Wall::Render()
 	DrawRectangleLinesEx(GetRectangle(), 2.0f, GREEN);  //show collider
 }
 
-Rectangle Wall::GetRectangle()
+Rectangle Wall::GetRectangle() const
 {
 	return Rectangle{ position.x - width / 2, position.y - height / 2, width, height }; //TODO: too ugly
 }
@@ -32,7 +32,7 @@ void Wall::OnHit()
 	health -= 1;
 }
 
-bool Wall::IsActive()
+bool Wall::IsActive() const
 {
 	return active;
 }

@@ -14,6 +14,8 @@ void Aliens::Spawn() {
 }
 
 std::optional<Vector2> Aliens::Shoot() {
+	if(group.empty()) return std::nullopt;
+
 	shootTimer += 1;
 	if (shootTimer > 59) //once per second
 	{
@@ -75,12 +77,12 @@ void Aliens::Render()
 		});
 }
 
-Rectangle Aliens::GetRectangle(alien alien)
+Rectangle Aliens::GetRectangle(alien alien) const
 {
 	return Rectangle{ alien.position.x - width / 2, alien.position.y - height  / 2, width , height };
 }
 
-bool Aliens::IsOverHeight(int playerHeight)
+bool Aliens::IsOverHeight(int playerHeight) const
 {
 	auto result = std::ranges::any_of(group, [playerHeight](const auto& a) {
 		return a.position.y + height / 2 > playerHeight;
