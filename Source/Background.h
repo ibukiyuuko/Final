@@ -17,6 +17,6 @@ class Background
 
 public:
 	Background();
-	void Update(float offset);
+	void Update(const float offset);
 	void Render();
 };

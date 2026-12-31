@@ -39,9 +39,6 @@
     <ClInclude Include="Source\Wall.h">
       <Filter>Header Files\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Level.h">
-      <Filter>Header Files\System</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Window.h">
       <Filter>Header Files\System</Filter>
     </ClInclude>
@@ -62,6 +59,12 @@
     </ClInclude>
     <ClInclude Include="Source\LeaderBoard.h">
       <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Level.h">
+      <Filter>Header Files\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameError.h">
+      <Filter>Header Files\System</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
