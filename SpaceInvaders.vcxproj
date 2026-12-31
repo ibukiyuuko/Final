@@ -51,7 +51,7 @@
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\External\raylib\include;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>USE_LIBTYPE_SHARED;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
@@ -84,6 +84,7 @@
     <ClInclude Include="Source\Background.h" />
     <ClInclude Include="Source\EntityType.h" />
     <ClInclude Include="Source\Game.h" />
+    <ClInclude Include="Source\GameError.h" />
     <ClInclude Include="Source\LeaderBoard.h" />
     <ClInclude Include="Source\Level.h" />
     <ClInclude Include="Source\Player.h" />

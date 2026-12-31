@@ -20,29 +20,49 @@
 *   Copyright (c) 2013-2022 Ramon Santamaria (@raysan5)
 *
 ********************************************************************************************/
-
+#include<print>
 #include "raylib.h"
 #include "Game.h"
+#include "GameError.h"
 
 int main(void)
 {    
-    Game game{}; 
-    InitAudioDevice();
-    auto sound = LoadSound("./hitHurt.ogg"); 
-    // Main game loop
-    while (!WindowShouldClose())    // Detect window close button or ESC key
+    try
     {
-        game.Update();
-        // Draw
-        //----------------------------------------------------------------------------------
-        BeginDrawing();
-        ClearBackground(BLACK);
-        game.Render();
-        EndDrawing();
-        //----------------------------------------------------------------------------------
+        Game game{};
+        InitAudioDevice();
+        auto sound = LoadSound("./hitHurt.ogg");
+        while (!WindowShouldClose())    // Detect window close button or ESC key
+        {
+            game.Update();
+            BeginDrawing();
+            ClearBackground(BLACK);
+            game.Render();
+            EndDrawing();
+        }
+        CloseAudioDevice();
+        std::string filename = "level.txt";  //TODO: never used
     }
-    CloseAudioDevice();
-    std::string filename = "level.txt";  //TODO: never used
+    catch (const GameError& e) {
+        std::println("GameError: {}", e.what());
+        return 1;
+    }
+    catch (const WindowError& e) {
+        std::println("WindowError: {}", e.what());
+        return 1;
+    }
+    catch (const ResourceError& e) {
+        std::println("ResourceError: {}", e.what());
+        return 1;
+    }
+    catch (const std::exception& e) {
+        std::println("Exception: {}", e.what());
+        return 1;
+    }
+    catch (...) {
+        std::println("Unknown failure occurred.");
+        return 1;
+    }
 
     return 0;
 }
