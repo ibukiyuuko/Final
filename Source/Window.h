@@ -10,7 +10,9 @@ struct Window {
 
 	Window() {
 		InitWindow(WIDTH, HEIGHT, TITLE.data());
-
+		if (!IsWindowReady) {
+			throw WindowError("Fail to init window.");
+		}
 		SetTargetFPS(60); // Set our game to run at 60 frames-per-second
 	}
 
