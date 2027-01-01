@@ -15,15 +15,15 @@ void Wall::Update()
 void Wall::Render()
 {
 	if (!active) return;
-	Rectangle dest{ position.x, position.y, width, height };
-	DrawTexturePro(texture, src, dest, origin, 0, WHITE);
-	DrawText(TextFormat("%i", health), position.x - 21, position.y + 10, 40, RED);
+	
+	DrawTextureEx(texture, { position.x - width / 2, position.y - height / 2 }, 0.0f, scale, RED);
+	DrawText(TextFormat("%i", health), position.x-21, position.y+10, 40, RED);
 	DrawRectangleLinesEx(GetRectangle(), 2.0f, GREEN);  //show collider
 }
 
 Rectangle Wall::GetRectangle() const
 {
-	return Rectangle{ position.x - width / 2, position.y - height / 2, width, height }; //TODO: too ugly
+	return Rectangle{ position.x - width / 2, position.y - height / 2, width, height }; 
 }
 
 void Wall::OnHit()

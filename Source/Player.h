@@ -7,10 +7,10 @@
 class Player
 {
 	static constexpr float speed = 7;
-	static constexpr Rectangle src{ 0, 0, 352, 352 };
-	static constexpr Vector2 origin{ 50, 50 };
 	static constexpr int width = 100;
 	static constexpr int height = 100;
+
+	float scale = width / 352.0f;
 	
 	Texture2D texture{};
 	int direction = 0;

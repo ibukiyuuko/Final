@@ -41,12 +41,12 @@ void Player::OnHit()
 
 Vector2 Player::GetPos() const 
 {
-	return position;
+	return { position.x + width / 2, position.y };
 }
 
 Rectangle Player::GetRectangle() const
 {
-	return Rectangle{ position.x - width / 2, position.y - height / 2, width , height };
+	return Rectangle{ position.x , position.y , width , height };
 }
 
 bool Player::IsAlive() const
@@ -56,7 +56,6 @@ bool Player::IsAlive() const
 
 void Player::Render(Texture2D texture)
 {
-	Rectangle dest{ position.x, position.y, width, height };
-	DrawTexturePro(texture, src, dest, origin, 0, WHITE);
+	DrawTextureEx(texture, position, 0.0f, scale, WHITE);
 	DrawRectangleLinesEx(GetRectangle(), 2.0f, GREEN);
 }

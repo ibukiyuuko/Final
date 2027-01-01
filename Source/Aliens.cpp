@@ -7,7 +7,7 @@
 void Aliens::Spawn() {
 	for (int row = 0; row < formatRow; row++) {
 		for (int col = 0; col < formatCol; col++) {
-			Vector2 pos = { formationX + 450 + (col * alienSpacing), formationY + (row * alienSpacing) };
+			Vector2 pos = { formationX + (col * alienSpacing), formationY + (row * alienSpacing) };
 			group.emplace_back(pos);
 		}
 	}
@@ -26,6 +26,7 @@ std::optional<Vector2> Aliens::Shoot() {
 		}
 		
 		Vector2 pos = group[randomAlienIndex].position;
+		pos.x += width / 2;
 		pos.y += 40;
 		shootTimer = 0;
 		return pos;
@@ -70,8 +71,7 @@ void Aliens::Render()
 	std::ranges::for_each(group, [this](auto& alien) {
 		if(alien.active)
 		{
-			Rectangle dest{ alien.position.x, alien.position.y,width,height };
-			DrawTexturePro(texture, src, dest, origin, 0, WHITE);
+			DrawTextureEx(texture, alien.position, 0.0f, scale, WHITE);
 			DrawRectangleLinesEx(GetRectangle(alien), 2.0f, RED);
 		}
 		});
@@ -79,13 +79,13 @@ void Aliens::Render()
 
 Rectangle Aliens::GetRectangle(alien alien) const
 {
-	return Rectangle{ alien.position.x - width / 2, alien.position.y - height  / 2, width , height };
+	return Rectangle{ alien.position.x , alien.position.y , width , height };
 }
 
-bool Aliens::IsOverHeight(int playerHeight) const
+bool Aliens::IsOverHeight(const float playerHeight) const
 {
 	auto result = std::ranges::any_of(group, [playerHeight](const auto& a) {
-		return a.position.y + height / 2 > playerHeight;
+		return a.position.y + height > playerHeight; //TODO: why comparing with player's position, not the walls?
 		});
 	return result;
 }

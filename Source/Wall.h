@@ -4,10 +4,11 @@
 
 class Wall
 {
-	static constexpr Rectangle src{ 0, 0, 584, 292 };
-	static constexpr Vector2 origin{ 100, 50 };
 	static constexpr int width = 200;
 	static constexpr int height = 100;
+
+	float scale = width / 584.0f;
+
 	Vector2 position{};
 	int health = 50;
 	bool active = true;
